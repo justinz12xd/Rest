@@ -1,7 +1,8 @@
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
+use utoipa::ToSchema;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct CreateAnimalDto {
     pub nombre: String,
     pub id_especie: Option<Uuid>,
@@ -13,7 +14,7 @@ pub struct CreateAnimalDto {
     pub id_refugio: Option<Uuid>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct UpdateAnimalDto {
     pub nombre: Option<String>,
     pub id_especie: Option<Uuid>,
@@ -25,7 +26,7 @@ pub struct UpdateAnimalDto {
     pub id_refugio: Option<Uuid>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 pub struct AnimalResponse {
     pub id_animal: Uuid,
     pub nombre: String,

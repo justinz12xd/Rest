@@ -1,30 +1,50 @@
-use axum::{Router, routing::{get}}; // solo get y luego añadimos métodos encadenados
+use axum::{Router, routing::{get, post, put, delete}};
 use dotenvy::dotenv;
 use sea_orm::Database;
 use std::sync::Arc;
 use tower_http::cors::{CorsLayer, Any};
 use adapter::repositories::animal_repo_seaorm::SeaOrmAnimalRepository;
 use application::services::animal_service::AnimalService;
-use crate::state::AppState;
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
-
-mod handlers {
-    pub mod animal_handler;
-}
 mod state;
 mod dto {
     pub mod animal_dto;
 }
-mod routes;
-mod models;
+mod routes {
+    pub mod animal;
+}
+
+use crate::state::AppState;
 
 #[derive(OpenApi)]
 #[openapi(
-    paths(routes::animal::get_animals),
-    components(schemas(models::animal::Animal)),
-    info(title = "Animal API", version = "1.0")
+    paths(
+        routes::animal::get_animals,
+        routes::animal::get_animal_by_id,
+        routes::animal::create_animal,
+        routes::animal::update_animal,
+        routes::animal::delete_animal
+    ),
+    components(
+        schemas(
+            dto::animal_dto::AnimalResponse,
+            dto::animal_dto::CreateAnimalDto,
+            dto::animal_dto::UpdateAnimalDto,
+            domain::models::animal::Animal,
+            domain::models::animal::NewAnimal,
+            domain::models::animal::UpdateAnimal
+        )
+    ),
+    tags(
+        (name = "animals", description = "Animal management endpoints")
+    ),
+    info(
+        title = "Love4Pets API", 
+        version = "1.0",
+        description = "API for managing animals in Love4Pets shelter system"
+    )
 )]
 struct ApiDoc;
 
@@ -49,8 +69,12 @@ async fn main() -> anyhow::Result<()> {
     let shared = Arc::new(app_state);
 
     let app = Router::new()
-        .route("/animals", get(handlers::animal_handler::list).post(handlers::animal_handler::create))
-        .route("/animals/{id}", get(handlers::animal_handler::get).put(handlers::animal_handler::update).delete(handlers::animal_handler::delete))
+        .route("/animals", get(routes::animal::get_animals).post(routes::animal::create_animal))
+        .route("/animals/{id}", 
+            get(routes::animal::get_animal_by_id)
+            .put(routes::animal::update_animal)
+            .delete(routes::animal::delete_animal)
+        )
         .merge(SwaggerUi::new("/swagger-ui").url("/api-doc/openapi.json", ApiDoc::openapi()))
 
         .with_state(shared)
