@@ -6,6 +6,9 @@ use tower_http::cors::{CorsLayer, Any};
 use adapter::repositories::animal_repo_seaorm::SeaOrmAnimalRepository;
 use application::services::animal_service::AnimalService;
 use crate::state::AppState;
+use utoipa::OpenApi;
+use utoipa_swagger_ui::SwaggerUi;
+
 
 mod handlers {
     pub mod animal_handler;
@@ -14,6 +17,16 @@ mod state;
 mod dto {
     pub mod animal_dto;
 }
+mod routes;
+mod models;
+
+#[derive(OpenApi)]
+#[openapi(
+    paths(routes::animal::get_animals),
+    components(schemas(models::animal::Animal)),
+    info(title = "Animal API", version = "1.0")
+)]
+struct ApiDoc;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -35,10 +48,11 @@ async fn main() -> anyhow::Result<()> {
     };
     let shared = Arc::new(app_state);
 
-    use axum::routing::{post, put, delete};
     let app = Router::new()
         .route("/animals", get(handlers::animal_handler::list).post(handlers::animal_handler::create))
         .route("/animals/{id}", get(handlers::animal_handler::get).put(handlers::animal_handler::update).delete(handlers::animal_handler::delete))
+        .merge(SwaggerUi::new("/swagger-ui").url("/api-doc/openapi.json", ApiDoc::openapi()))
+
         .with_state(shared)
         .layer(CorsLayer::new().allow_origin(Any));
 
