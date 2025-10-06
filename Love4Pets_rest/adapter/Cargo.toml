@@ -1,0 +1,13 @@
+[package]
+name = "adapter"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+sea-orm = { version = "1.1.16", features = ["sqlx-postgres", "runtime-tokio-native-tls", "macros"] }
+entity = { path = "../entity" }
+application = { path = "../application" }
+domain = { path = "../domain" }
+uuid = { version = "1.18.1", features = ["serde","v4"] }
+async-trait = "0.1.89"
+serde_json = "1.0"

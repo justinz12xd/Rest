@@ -1,0 +1,13 @@
+[package]
+name = "Love4Pets_rest"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+
+[workspace]
+members = [ "adapter", "app", "application","domain", "entity"]
+
+[[bin]]
+name = "app"
+path = "src/main.rs"

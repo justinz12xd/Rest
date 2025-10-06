@@ -1,0 +1,1 @@
+pub mod animal_repo_seaorm;
