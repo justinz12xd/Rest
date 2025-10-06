@@ -42,6 +42,10 @@ pub enum Relation {
         on_delete = "SetNull"
     )]
     Refugio,
+    #[sea_orm(has_many = "super::seguimiento::Entity")]
+    Seguimiento,
+    #[sea_orm(has_many = "super::supervisor::Entity")]
+    Supervisor,
 }
 
 impl Related<super::causa_urgente::Entity> for Entity {
@@ -65,6 +69,18 @@ impl Related<super::publicacion::Entity> for Entity {
 impl Related<super::refugio::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::Refugio.def()
+    }
+}
+
+impl Related<super::seguimiento::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Seguimiento.def()
+    }
+}
+
+impl Related<super::supervisor::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Supervisor.def()
     }
 }
 

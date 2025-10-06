@@ -28,6 +28,8 @@ pub enum Relation {
         on_delete = "Cascade"
     )]
     Animal,
+    #[sea_orm(has_many = "super::donacion::Entity")]
+    Donacion,
     #[sea_orm(
         belongs_to = "super::refugio::Entity",
         from = "Column::IdRefugio",
@@ -41,6 +43,12 @@ pub enum Relation {
 impl Related<super::animal::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::Animal.def()
+    }
+}
+
+impl Related<super::donacion::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Donacion.def()
     }
 }
 

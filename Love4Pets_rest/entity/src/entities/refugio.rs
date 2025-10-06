@@ -21,6 +21,8 @@ pub enum Relation {
     Animal,
     #[sea_orm(has_many = "super::causa_urgente::Entity")]
     CausaUrgente,
+    #[sea_orm(has_many = "super::supervisor::Entity")]
+    Supervisor,
 }
 
 impl Related<super::animal::Entity> for Entity {
@@ -32,6 +34,12 @@ impl Related<super::animal::Entity> for Entity {
 impl Related<super::causa_urgente::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::CausaUrgente.def()
+    }
+}
+
+impl Related<super::supervisor::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Supervisor.def()
     }
 }
 

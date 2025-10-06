@@ -2,8 +2,14 @@
 
 pub use super::adopcion::Entity as Adopcion;
 pub use super::animal::Entity as Animal;
+pub use super::campania::Entity as Campania;
 pub use super::causa_urgente::Entity as CausaUrgente;
+pub use super::donacion::Entity as Donacion;
 pub use super::especie::Entity as Especie;
 pub use super::publicacion::Entity as Publicacion;
 pub use super::refugio::Entity as Refugio;
+pub use super::seguimiento::Entity as Seguimiento;
+pub use super::supervisor::Entity as Supervisor;
+pub use super::tipo_campania::Entity as TipoCampania;
 pub use super::usuario::Entity as Usuario;
+pub use super::voluntario::Entity as Voluntario;
