@@ -5,6 +5,10 @@ version = 4
 [[package]]
 name = "Love4Pets_rest"
 version = "0.1.0"
+dependencies = [
+ "axum",
+ "tokio",
+]
 
 [[package]]
 name = "adapter"
