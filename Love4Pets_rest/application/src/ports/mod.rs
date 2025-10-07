@@ -1,4 +1,5 @@
 pub mod animal_repository;
 pub mod campania_repository;
 pub mod especie_repository;
+pub mod supervisor_repository;
 pub mod usuario_repository;
