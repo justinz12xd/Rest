@@ -8,6 +8,7 @@ version = "0.1.0"
 dependencies = [
  "application",
  "async-trait",
+ "chrono",
  "domain",
  "entity",
  "sea-orm",
@@ -85,6 +86,7 @@ dependencies = [
  "anyhow",
  "application",
  "axum",
+ "chrono",
  "domain",
  "dotenvy",
  "sea-orm",
