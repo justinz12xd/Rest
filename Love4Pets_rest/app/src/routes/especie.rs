@@ -49,7 +49,7 @@ pub async fn get_especie_by_id(
     Path(id): Path<Uuid>
 ) -> Result<Json<EspecieResponse>, (StatusCode, String)> {
     let especie = state.especie_service.find_by_id(id).await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     let response = EspecieResponse {
         id_especie: especie.id_especie,

@@ -13,6 +13,7 @@ use application::services::especie_service::EspecieService;
 use application::services::supervisor_service::SupervisorService;
 use application::services::campania_service::CampaniaService;
 use application::services::causa_urgente_service::CausaUrgenteService;
+
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
@@ -62,6 +63,7 @@ use crate::state::AppState;
         routes::causa_urgente::create_causa_urgente,
         routes::causa_urgente::update_causa_urgente,
         routes::causa_urgente::delete_causa_urgente
+        routes::campania::delete_campania
     ),
     components(
         schemas(
@@ -91,6 +93,7 @@ use crate::state::AppState;
         (name = "supervisores", description = "Supervisor management endpoints"),
         (name = "campanias", description = "Campaign management endpoints"),
         (name = "causas_urgentes", description = "Urgent cause management endpoints")
+        (name = "campanias", description = "Campaign management endpoints")
     ),
     info(
         title = "Love4Pets API", 
@@ -108,7 +111,7 @@ async fn main() -> anyhow::Result<()> {
     let database_url = std::env::var("DATABASE_URL")?;
     let db = Database::connect(&database_url).await?;
 
-    // crea el repositorio de SeaORM (adapter)
+    // crea los repositorios de SeaORM (adapter)
     let animal_repo = SeaOrmAnimalRepository::new(db.clone());
     let especie_repo = SeaOrmEspecieRepository::new(db.clone());
     let supervisor_repo = SeaOrmSupervisorRepository::new(db.clone());
@@ -128,6 +131,17 @@ async fn main() -> anyhow::Result<()> {
     let supervisor_service = SupervisorService::new(supervisor_repo_arc.clone());
     let campania_service = CampaniaService::new(campania_repo_arc.clone());
     let causa_urgente_service = CausaUrgenteService::new(causa_urgente_repo_arc.clone());
+    // coerciona a trait objects
+    let animal_repo_arc: std::sync::Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
+    let especie_repo_arc: std::sync::Arc<dyn application::ports::especie_repository::EspecieRepository> = Arc::new(especie_repo);
+    let supervisor_repo_arc: std::sync::Arc<dyn application::ports::supervisor_repository::SupervisorRepository> = Arc::new(supervisor_repo);
+    let campania_repo_arc: std::sync::Arc<dyn application::ports::campania_repository::CampaniaRepository> = Arc::new(campania_repo);
+
+    // crea los services (usecases)
+    let animal_service = AnimalService::new(animal_repo_arc);
+    let especie_service = EspecieService::new(especie_repo_arc);
+    let supervisor_service = SupervisorService::new(supervisor_repo_arc);
+    let campania_service = CampaniaService::new(campania_repo_arc);
     
     let app_state = AppState {
         animal_service: Arc::new(animal_service),
@@ -151,6 +165,7 @@ async fn main() -> anyhow::Result<()> {
             .put(routes::especie::update_especie)
             .delete(routes::especie::delete_especie)
         )
+
         .route("/supervisores", get(routes::supervisor::get_supervisors).post(routes::supervisor::create_supervisor))
         .route("/supervisores/{id}",
             get(routes::supervisor::get_supervisor_by_id)
