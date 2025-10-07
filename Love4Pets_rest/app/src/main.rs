@@ -5,18 +5,14 @@ use std::sync::Arc;
 use tower_http::cors::{CorsLayer, Any};
 use adapter::repositories::animal_repo_seaorm::SeaOrmAnimalRepository;
 use adapter::repositories::especie_repo_seaorm::SeaOrmEspecieRepository;
-<<<<<<< HEAD
 use adapter::repositories::supervisor_repo_seaorm::SeaOrmSupervisorRepository;
+use adapter::repositories::compania_repo_seaorm::SeaOrmCampaniaRepository;
+use adapter::repositories::causa_urgente_repo_seaorm::SeaOrmCausaUrgenteRepository;
 use application::services::animal_service::AnimalService;
 use application::services::especie_service::EspecieService;
 use application::services::supervisor_service::SupervisorService;
-=======
-use adapter::repositories::compania_repo_seaorm::SeaOrmCampaniaRepository;
-use application::services::animal_service::AnimalService;
-use application::services::especie_service::EspecieService;
 use application::services::campania_service::CampaniaService;
-
->>>>>>> dc33b7a29f324225aa4ce566ae3ff1fcf282278c
+use application::services::causa_urgente_service::CausaUrgenteService;
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
@@ -24,20 +20,16 @@ mod state;
 mod dto {
     pub mod animal_dto;
     pub mod especie_dto;
-<<<<<<< HEAD
     pub mod supervisor_dto;
-=======
     pub mod campania_dto;
->>>>>>> dc33b7a29f324225aa4ce566ae3ff1fcf282278c
+    pub mod causa_urgente_dto;
 }
 mod routes {
     pub mod animal;
     pub mod especie;
-<<<<<<< HEAD
     pub mod supervisor;
-=======
     pub mod campania;
->>>>>>> dc33b7a29f324225aa4ce566ae3ff1fcf282278c
+    pub mod causa_urgente;
 }
 
 use crate::state::AppState;
@@ -54,22 +46,22 @@ use crate::state::AppState;
         routes::especie::get_especie_by_id,
         routes::especie::create_especie,
         routes::especie::update_especie,
-<<<<<<< HEAD
         routes::especie::delete_especie,
         routes::supervisor::get_supervisors,
         routes::supervisor::get_supervisor_by_id,
         routes::supervisor::create_supervisor,
         routes::supervisor::update_supervisor,
-        routes::supervisor::delete_supervisor
-=======
-        routes::especie::delete_especie
-        routes::animal::delete_animal,
+        routes::supervisor::delete_supervisor,
         routes::campania::get_campanias,
         routes::campania::get_campania_by_id,
         routes::campania::create_campania,
         routes::campania::update_campania,
-        routes::campania::delete_campania
->>>>>>> dc33b7a29f324225aa4ce566ae3ff1fcf282278c
+        routes::campania::delete_campania,
+        routes::causa_urgente::get_causas_urgentes,
+        routes::causa_urgente::get_causa_urgente_by_id,
+        routes::causa_urgente::create_causa_urgente,
+        routes::causa_urgente::update_causa_urgente,
+        routes::causa_urgente::delete_causa_urgente
     ),
     components(
         schemas(
@@ -79,33 +71,26 @@ use crate::state::AppState;
             dto::especie_dto::EspecieResponse,
             dto::especie_dto::CreateEspecieDto,
             dto::especie_dto::UpdateEspecieDto,
-<<<<<<< HEAD
             dto::supervisor_dto::SupervisorResponse,
             dto::supervisor_dto::CreateSupervisorDto,
             dto::supervisor_dto::UpdateSupervisorDto,
-=======
             dto::campania_dto::CampaniaResponse,
             dto::campania_dto::CreateCampaniaDto,
             dto::campania_dto::UpdateCampaniaDto,
->>>>>>> dc33b7a29f324225aa4ce566ae3ff1fcf282278c
+            dto::causa_urgente_dto::CausaUrgenteResponse,
+            dto::causa_urgente_dto::CreateCausaUrgenteDto,
+            dto::causa_urgente_dto::UpdateCausaUrgenteDto,
             domain::models::animal::Animal,
             domain::models::animal::NewAnimal,
-            domain::models::animal::UpdateAnimal,
-            domain::models::campania::Campania,
-            domain::models::campania::NewCampania,
-            domain::models::campania::UpdateCampania
+            domain::models::animal::UpdateAnimal
         )
     ),
     tags(
         (name = "animals", description = "Animal management endpoints"),
-<<<<<<< HEAD
         (name = "especies", description = "Species management endpoints"),
-        (name = "supervisores", description = "Supervisor management endpoints")
-=======
-        (name = "especies", description = "Species management endpoints")
-        (name = "animals", description = "Animal management endpoints"),
-        (name = "campanias", description = "Campaign management endpoints")
->>>>>>> dc33b7a29f324225aa4ce566ae3ff1fcf282278c
+        (name = "supervisores", description = "Supervisor management endpoints"),
+        (name = "campanias", description = "Campaign management endpoints"),
+        (name = "causas_urgentes", description = "Urgent cause management endpoints")
     ),
     info(
         title = "Love4Pets API", 
@@ -127,38 +112,29 @@ async fn main() -> anyhow::Result<()> {
     let animal_repo = SeaOrmAnimalRepository::new(db.clone());
     let especie_repo = SeaOrmEspecieRepository::new(db.clone());
     let supervisor_repo = SeaOrmSupervisorRepository::new(db.clone());
-    
-    let animal_repo = SeaOrmAnimalRepository::new(db.clone());
     let campania_repo = SeaOrmCampaniaRepository::new(db.clone());
+    let causa_urgente_repo = SeaOrmCausaUrgenteRepository::new(db.clone());
     
     // coerciona a trait object
-    let animal_repo_arc: std::sync::Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
-    let especie_repo_arc: std::sync::Arc<dyn application::ports::especie_repository::EspecieRepository> = Arc::new(especie_repo);
-<<<<<<< HEAD
-    let supervisor_repo_arc: std::sync::Arc<dyn application::ports::supervisor_repository::SupervisorRepository> = Arc::new(supervisor_repo);
-=======
-    let animal_repo_arc: std::sync::Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
-    let campania_repo_arc: std::sync::Arc<dyn application::ports::campania_repository::CampaniaRepository> = Arc::new(campania_repo);
->>>>>>> dc33b7a29f324225aa4ce566ae3ff1fcf282278c
+    let animal_repo_arc: Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
+    let especie_repo_arc: Arc<dyn application::ports::especie_repository::EspecieRepository> = Arc::new(especie_repo);
+    let supervisor_repo_arc: Arc<dyn application::ports::supervisor_repository::SupervisorRepository> = Arc::new(supervisor_repo);
+    let campania_repo_arc: Arc<dyn application::ports::campania_repository::CampaniaRepository> = Arc::new(campania_repo);
+    let causa_urgente_repo_arc: Arc<dyn application::ports::causa_urgente_repository::CausaUrgenteRepository> = Arc::new(causa_urgente_repo);
 
     // crea los services (usecases)
     let animal_service = AnimalService::new(animal_repo_arc.clone());
     let especie_service = EspecieService::new(especie_repo_arc.clone());
     let supervisor_service = SupervisorService::new(supervisor_repo_arc.clone());
-    
-    // crea el service (usecase)
-    let animal_service = AnimalService::new(animal_repo_arc.clone());
     let campania_service = CampaniaService::new(campania_repo_arc.clone());
+    let causa_urgente_service = CausaUrgenteService::new(causa_urgente_repo_arc.clone());
     
     let app_state = AppState {
         animal_service: Arc::new(animal_service),
         especie_service: Arc::new(especie_service),
-<<<<<<< HEAD
         supervisor_service: Arc::new(supervisor_service),
-=======
-        animal_service: Arc::new(animal_service),
         campania_service: Arc::new(campania_service),
->>>>>>> dc33b7a29f324225aa4ce566ae3ff1fcf282278c
+        causa_urgente_service: Arc::new(causa_urgente_service),
     };
     let shared = Arc::new(app_state);
 
@@ -175,22 +151,25 @@ async fn main() -> anyhow::Result<()> {
             .put(routes::especie::update_especie)
             .delete(routes::especie::delete_especie)
         )
-<<<<<<< HEAD
         .route("/supervisores", get(routes::supervisor::get_supervisors).post(routes::supervisor::create_supervisor))
         .route("/supervisores/{id}",
             get(routes::supervisor::get_supervisor_by_id)
             .put(routes::supervisor::update_supervisor)
             .delete(routes::supervisor::delete_supervisor)
-=======
+        )
         .route("/campanias", get(routes::campania::get_campanias).post(routes::campania::create_campania))
         .route("/campanias/{id}",
             get(routes::campania::get_campania_by_id)
             .put(routes::campania::update_campania)
             .delete(routes::campania::delete_campania)
->>>>>>> dc33b7a29f324225aa4ce566ae3ff1fcf282278c
+        )
+        .route("/causas_urgentes", get(routes::causa_urgente::get_causas_urgentes).post(routes::causa_urgente::create_causa_urgente))
+        .route("/causas_urgentes/{id}",
+            get(routes::causa_urgente::get_causa_urgente_by_id)
+            .put(routes::causa_urgente::update_causa_urgente)
+            .delete(routes::causa_urgente::delete_causa_urgente)
         )
         .merge(SwaggerUi::new("/swagger-ui").url("/api-doc/openapi.json", ApiDoc::openapi()))
-
         .with_state(shared)
         .layer(CorsLayer::new().allow_origin(Any));
 
