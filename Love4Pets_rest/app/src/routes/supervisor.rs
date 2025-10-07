@@ -3,7 +3,7 @@ use std::sync::Arc;
 use uuid::Uuid;
 use crate::state::AppState;
 use crate::dto::supervisor_dto::{CreateSupervisorDto, UpdateSupervisorDto, SupervisorResponse};
-use domain::models::supervisor::{Supervisor, NewSupervisor, UpdateSupervisor};
+use domain::models::supervisor::{NewSupervisor, UpdateSupervisor};
 
 /// Get all supervisors
 #[utoipa::path(
