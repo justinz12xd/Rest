@@ -4,8 +4,10 @@ use sea_orm::Database;
 use std::sync::Arc;
 use tower_http::cors::{CorsLayer, Any};
 use adapter::repositories::animal_repo_seaorm::SeaOrmAnimalRepository;
+use adapter::repositories::especie_repo_seaorm::SeaOrmEspecieRepository;
 use adapter::repositories::compania_repo_seaorm::SeaOrmCampaniaRepository;
 use application::services::animal_service::AnimalService;
+use application::services::especie_service::EspecieService;
 use application::services::campania_service::CampaniaService;
 
 use utoipa::OpenApi;
@@ -14,13 +16,13 @@ use utoipa_swagger_ui::SwaggerUi;
 mod state;
 mod dto {
     pub mod animal_dto;
-    pub mod campania_dto;
     pub mod especie_dto;
+    pub mod campania_dto;
 }
 mod routes {
     pub mod animal;
-    pub mod campania;
     pub mod especie;
+    pub mod campania;
 }
 
 use crate::state::AppState;
@@ -33,6 +35,12 @@ use crate::state::AppState;
         routes::animal::create_animal,
         routes::animal::update_animal,
         routes::animal::delete_animal,
+        routes::especie::get_especies,
+        routes::especie::get_especie_by_id,
+        routes::especie::create_especie,
+        routes::especie::update_especie,
+        routes::especie::delete_especie
+        routes::animal::delete_animal,
         routes::campania::get_campanias,
         routes::campania::get_campania_by_id,
         routes::campania::create_campania,
@@ -44,6 +52,9 @@ use crate::state::AppState;
             dto::animal_dto::AnimalResponse,
             dto::animal_dto::CreateAnimalDto,
             dto::animal_dto::UpdateAnimalDto,
+            dto::especie_dto::EspecieResponse,
+            dto::especie_dto::CreateEspecieDto,
+            dto::especie_dto::UpdateEspecieDto,
             dto::campania_dto::CampaniaResponse,
             dto::campania_dto::CreateCampaniaDto,
             dto::campania_dto::UpdateCampaniaDto,
@@ -56,6 +67,8 @@ use crate::state::AppState;
         )
     ),
     tags(
+        (name = "animals", description = "Animal management endpoints"),
+        (name = "especies", description = "Species management endpoints")
         (name = "animals", description = "Animal management endpoints"),
         (name = "campanias", description = "Campaign management endpoints")
     ),
@@ -77,17 +90,28 @@ async fn main() -> anyhow::Result<()> {
 
     // crea el repositorio de SeaORM (adapter)
     let animal_repo = SeaOrmAnimalRepository::new(db.clone());
+    let especie_repo = SeaOrmEspecieRepository::new(db.clone());
+    
+    let animal_repo = SeaOrmAnimalRepository::new(db.clone());
     let campania_repo = SeaOrmCampaniaRepository::new(db.clone());
     
     // coerciona a trait object
     let animal_repo_arc: std::sync::Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
+    let especie_repo_arc: std::sync::Arc<dyn application::ports::especie_repository::EspecieRepository> = Arc::new(especie_repo);
+    let animal_repo_arc: std::sync::Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
     let campania_repo_arc: std::sync::Arc<dyn application::ports::campania_repository::CampaniaRepository> = Arc::new(campania_repo);
 
+    // crea los services (usecases)
+    let animal_service = AnimalService::new(animal_repo_arc.clone());
+    let especie_service = EspecieService::new(especie_repo_arc.clone());
+    
     // crea el service (usecase)
     let animal_service = AnimalService::new(animal_repo_arc.clone());
     let campania_service = CampaniaService::new(campania_repo_arc.clone());
     
     let app_state = AppState {
+        animal_service: Arc::new(animal_service),
+        especie_service: Arc::new(especie_service),
         animal_service: Arc::new(animal_service),
         campania_service: Arc::new(campania_service),
     };
@@ -95,10 +119,16 @@ async fn main() -> anyhow::Result<()> {
 
     let app = Router::new()
         .route("/animals", get(routes::animal::get_animals).post(routes::animal::create_animal))
-        .route("/animals/{id}", 
+        .route("/animals/{id}",
             get(routes::animal::get_animal_by_id)
             .put(routes::animal::update_animal)
             .delete(routes::animal::delete_animal)
+        )
+        .route("/especies", get(routes::especie::get_especies).post(routes::especie::create_especie))
+        .route("/especies/{id}",
+            get(routes::especie::get_especie_by_id)
+            .put(routes::especie::update_especie)
+            .delete(routes::especie::delete_especie)
         )
         .route("/campanias", get(routes::campania::get_campanias).post(routes::campania::create_campania))
         .route("/campanias/{id}",
