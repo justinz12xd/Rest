@@ -21,12 +21,14 @@ mod dto {
     pub mod especie_dto;
     pub mod supervisor_dto;
     pub mod campania_dto;
+    pub mod usuario_dto;
 }
 mod routes {
     pub mod animal;
     pub mod especie;
     pub mod supervisor;
     pub mod campania;
+    pub mod usuario;
 }
 
 use crate::state::AppState;

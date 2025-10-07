@@ -5,30 +5,30 @@ use utoipa::ToSchema;
 
 #[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]
 pub struct Usuario {
-    id_usuario: Uuid,
-    nombre: String,
-    email: String,
-    contrasenia: String,
-    telefono: Option<String>,
-    direccion: Option<String>,
-    fecha_registro: Option<String>,
+    pub id_usuario: Uuid,
+    pub nombre: String,
+    pub email: String,
+    pub contrasenia: String,
+    pub telefono: Option<String>,
+    pub direccion: Option<String>,
+    pub fecha_registro: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]
 pub struct NewUsuario {
-    nombre: String,
-    email: String,
-    contrasenia: String,
-    telefono: Option<String>,
-    direccion: Option<String>,
+    pub nombre: String,
+    pub email: String,
+    pub contrasenia: String,
+    pub telefono: Option<String>,
+    pub direccion: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]
 pub struct UpdateUsuario {
-    nombre: Option<String>,
-    email: Option<String>,
-    contrasenia: Option<String>,
-    telefono: Option<String>,
-    direccion: Option<String>,
-    fecha_registro: Option<String>,
+    pub nombre: Option<String>,
+    pub email: Option<String>,
+    pub contrasenia: Option<String>,
+    pub telefono: Option<String>,
+    pub direccion: Option<String>,
+    pub fecha_registro: Option<String>,
 }
