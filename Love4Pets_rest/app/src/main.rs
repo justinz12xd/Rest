@@ -4,16 +4,20 @@ use sea_orm::Database;
 use std::sync::Arc;
 use tower_http::cors::{CorsLayer, Any};
 use adapter::repositories::animal_repo_seaorm::SeaOrmAnimalRepository;
+use adapter::repositories::especie_repo_seaorm::SeaOrmEspecieRepository;
 use application::services::animal_service::AnimalService;
+use application::services::especie_service::EspecieService;
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
 mod state;
 mod dto {
     pub mod animal_dto;
+    pub mod especie_dto;
 }
 mod routes {
     pub mod animal;
+    pub mod especie;
 }
 
 use crate::state::AppState;
@@ -25,20 +29,29 @@ use crate::state::AppState;
         routes::animal::get_animal_by_id,
         routes::animal::create_animal,
         routes::animal::update_animal,
-        routes::animal::delete_animal
+        routes::animal::delete_animal,
+        routes::especie::get_especies,
+        routes::especie::get_especie_by_id,
+        routes::especie::create_especie,
+        routes::especie::update_especie,
+        routes::especie::delete_especie
     ),
     components(
         schemas(
             dto::animal_dto::AnimalResponse,
             dto::animal_dto::CreateAnimalDto,
             dto::animal_dto::UpdateAnimalDto,
+            dto::especie_dto::EspecieResponse,
+            dto::especie_dto::CreateEspecieDto,
+            dto::especie_dto::UpdateEspecieDto,
             domain::models::animal::Animal,
             domain::models::animal::NewAnimal,
             domain::models::animal::UpdateAnimal
         )
     ),
     tags(
-        (name = "animals", description = "Animal management endpoints")
+        (name = "animals", description = "Animal management endpoints"),
+        (name = "especies", description = "Species management endpoints")
     ),
     info(
         title = "Love4Pets API", 
@@ -57,23 +70,35 @@ async fn main() -> anyhow::Result<()> {
     let db = Database::connect(&database_url).await?;
 
     // crea el repositorio de SeaORM (adapter)
-    let repo = SeaOrmAnimalRepository::new(db);
+    let animal_repo = SeaOrmAnimalRepository::new(db.clone());
+    let especie_repo = SeaOrmEspecieRepository::new(db.clone());
+    
     // coerciona a trait object
-    let repo_arc: std::sync::Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(repo);
+    let animal_repo_arc: std::sync::Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
+    let especie_repo_arc: std::sync::Arc<dyn application::ports::especie_repository::EspecieRepository> = Arc::new(especie_repo);
 
-    // crea el service (usecase)
-    let service = AnimalService::new(repo_arc.clone());
+    // crea los services (usecases)
+    let animal_service = AnimalService::new(animal_repo_arc.clone());
+    let especie_service = EspecieService::new(especie_repo_arc.clone());
+    
     let app_state = AppState {
-        animal_service: Arc::new(service),
+        animal_service: Arc::new(animal_service),
+        especie_service: Arc::new(especie_service),
     };
     let shared = Arc::new(app_state);
 
     let app = Router::new()
         .route("/animals", get(routes::animal::get_animals).post(routes::animal::create_animal))
-        .route("/animals/{id}", 
+        .route("/animals/{id}",
             get(routes::animal::get_animal_by_id)
             .put(routes::animal::update_animal)
             .delete(routes::animal::delete_animal)
+        )
+        .route("/especies", get(routes::especie::get_especies).post(routes::especie::create_especie))
+        .route("/especies/{id}",
+            get(routes::especie::get_especie_by_id)
+            .put(routes::especie::update_especie)
+            .delete(routes::especie::delete_especie)
         )
         .merge(SwaggerUi::new("/swagger-ui").url("/api-doc/openapi.json", ApiDoc::openapi()))
 

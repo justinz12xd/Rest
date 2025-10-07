@@ -19,8 +19,8 @@ impl EspecieService {
         self.repo.list().await
     }
 
-    pub async fn get(&self, id: Uuid) -> Result<Option<Especie>, AppError> {
-        self.repo.get_by_id(id).await
+    pub async fn find_by_id(&self, id: Uuid) -> Result<Especie, AppError> {
+        self.repo.find_by_id(id).await
     }
 
     pub async fn create(&self, new: NewEspecie) -> Result<Especie, AppError> {
