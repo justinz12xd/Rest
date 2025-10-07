@@ -39,8 +39,7 @@ use crate::state::AppState;
         routes::especie::get_especie_by_id,
         routes::especie::create_especie,
         routes::especie::update_especie,
-        routes::especie::delete_especie
-        routes::animal::delete_animal,
+        routes::especie::delete_especie,
         routes::campania::get_campanias,
         routes::campania::get_campania_by_id,
         routes::campania::create_campania,
@@ -68,8 +67,7 @@ use crate::state::AppState;
     ),
     tags(
         (name = "animals", description = "Animal management endpoints"),
-        (name = "especies", description = "Species management endpoints")
-        (name = "animals", description = "Animal management endpoints"),
+        (name = "especies", description = "Species management endpoints"),
         (name = "campanias", description = "Campaign management endpoints")
     ),
     info(
@@ -88,31 +86,24 @@ async fn main() -> anyhow::Result<()> {
     let database_url = std::env::var("DATABASE_URL")?;
     let db = Database::connect(&database_url).await?;
 
-    // crea el repositorio de SeaORM (adapter)
+    // crea los repositorios de SeaORM (adapter)
     let animal_repo = SeaOrmAnimalRepository::new(db.clone());
     let especie_repo = SeaOrmEspecieRepository::new(db.clone());
-    
-    let animal_repo = SeaOrmAnimalRepository::new(db.clone());
     let campania_repo = SeaOrmCampaniaRepository::new(db.clone());
     
-    // coerciona a trait object
+    // coerciona a trait objects
     let animal_repo_arc: std::sync::Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
     let especie_repo_arc: std::sync::Arc<dyn application::ports::especie_repository::EspecieRepository> = Arc::new(especie_repo);
-    let animal_repo_arc: std::sync::Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
     let campania_repo_arc: std::sync::Arc<dyn application::ports::campania_repository::CampaniaRepository> = Arc::new(campania_repo);
 
     // crea los services (usecases)
-    let animal_service = AnimalService::new(animal_repo_arc.clone());
-    let especie_service = EspecieService::new(especie_repo_arc.clone());
-    
-    // crea el service (usecase)
-    let animal_service = AnimalService::new(animal_repo_arc.clone());
-    let campania_service = CampaniaService::new(campania_repo_arc.clone());
+    let animal_service = AnimalService::new(animal_repo_arc);
+    let especie_service = EspecieService::new(especie_repo_arc);
+    let campania_service = CampaniaService::new(campania_repo_arc);
     
     let app_state = AppState {
         animal_service: Arc::new(animal_service),
         especie_service: Arc::new(especie_service),
-        animal_service: Arc::new(animal_service),
         campania_service: Arc::new(campania_service),
     };
     let shared = Arc::new(app_state);
