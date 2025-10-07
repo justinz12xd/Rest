@@ -1,8 +1,9 @@
 use serde::{Serialize, Deserialize};
 use uuid::Uuid;
 use chrono::{DateTime, Utc};
+use utoipa::ToSchema;
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]
 pub struct Campania {
     pub id_campania: Uuid,
     pub id_tipo_campania: Option<Uuid>,
@@ -15,7 +16,7 @@ pub struct Campania {
     pub estado: Option<String>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]
 pub struct NewCampania {
     pub id_tipo_campania: Option<Uuid>,
     pub titulo: String,
@@ -26,7 +27,7 @@ pub struct NewCampania {
     pub organizador: Option<String>,
     pub estado: Option<String>,
 }
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]
 pub struct UpdateCampania {
     pub id_tipo_campania: Option<Uuid>,
     pub titulo: Option<String>,

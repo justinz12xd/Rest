@@ -3,7 +3,7 @@ use std::sync::Arc;
 use uuid::Uuid;
 use crate::state::AppState;
 use crate::dto::animal_dto::{CreateAnimalDto, UpdateAnimalDto, AnimalResponse};
-use domain::models::animal::{Animal, NewAnimal, UpdateAnimal};
+use domain::models::animal::{NewAnimal, UpdateAnimal};
 
 /// Get all animals
 #[utoipa::path(
