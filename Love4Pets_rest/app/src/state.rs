@@ -14,4 +14,5 @@ pub struct AppState {
     pub campania_service: Arc<CampaniaService>,
     pub causa_urgente_service: Arc<CausaUrgenteService>,
     pub usuario_service: Arc<UsuarioService>,
+    pub voluntario_service: Arc<application::services::voluntario_service::VoluntarioService>,
 }

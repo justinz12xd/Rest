@@ -4,6 +4,7 @@ pub mod especie;
 pub mod supervisor;
 pub mod usuario;
 pub mod causa_urgente;
+pub mod voluntario;
 
 
 pub use animal::{Animal, NewAnimal, UpdateAnimal}; 
