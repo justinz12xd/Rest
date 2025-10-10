@@ -8,3 +8,4 @@ pub mod tipo_campania_repository;
 pub mod voluntario_repository;
 pub mod publicacion_repository;
 pub mod adopcion_repository;
+pub mod refugio_repository;

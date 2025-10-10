@@ -8,3 +8,4 @@ pub mod tipo_campania_seaorm;
 pub mod voluntario_repo_seaorm;
 pub mod publicacion_repo_seaorm;
 pub mod adopcion_repo_seaorm;
+pub mod refugio_repo_seaorm;

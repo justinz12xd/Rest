@@ -10,4 +10,5 @@ pub enum AppError {
     Validation(String),
     #[error("internal: {0}")]
     Internal(String),
+    
 }
