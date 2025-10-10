@@ -3,6 +3,7 @@ use application::services::animal_service::AnimalService;
 use application::services::especie_service::EspecieService;
 use application::services::supervisor_service::SupervisorService;
 use application::services::campania_service::CampaniaService;
+use application::services::usuario_service::UsuarioService;
 use application::services::causa_urgente_service::CausaUrgenteService;
 
 #[derive(Clone)]
@@ -12,4 +13,5 @@ pub struct AppState {
     pub supervisor_service: Arc<SupervisorService>,
     pub campania_service: Arc<CampaniaService>,
     pub causa_urgente_service: Arc<CausaUrgenteService>,
+    pub usuario_service: Arc<UsuarioService>,
 }

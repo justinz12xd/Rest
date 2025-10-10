@@ -2,6 +2,7 @@
 use serde::{Serialize, Deserialize};
 use uuid::Uuid;
 use utoipa::ToSchema;
+use chrono::{DateTime, Utc};
 
 #[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]
 pub struct Usuario {
@@ -11,7 +12,7 @@ pub struct Usuario {
     pub contrasenia: String,
     pub telefono: Option<String>,
     pub direccion: Option<String>,
-    pub fecha_registro: Option<String>,
+    pub fecha_registro: Option<DateTime<Utc>>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]

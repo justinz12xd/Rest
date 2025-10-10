@@ -54,7 +54,7 @@ pub async fn get_causa_urgente_by_id(
             let response: CausaUrgenteResponse = causa.into();
             Ok(Json(response))
         }
-        Err(application::error::AppError::NotFound) => Err(StatusCode::NOT_FOUND),
+        Err(application::error::AppError::NotFound(_)) => Err(StatusCode::NOT_FOUND),
         Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
     }
 }
@@ -112,7 +112,7 @@ pub async fn update_causa_urgente(
             let response: CausaUrgenteResponse = causa.into();
             Ok(Json(response))
         }
-        Err(application::error::AppError::NotFound) => Err(StatusCode::NOT_FOUND),
+        Err(application::error::AppError::NotFound(_)) => Err(StatusCode::NOT_FOUND),
         Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
     }
 }
@@ -137,7 +137,7 @@ pub async fn delete_causa_urgente(
 ) -> Result<impl IntoResponse, StatusCode> {
     match state.causa_urgente_service.delete(id).await {
         Ok(_) => Ok(StatusCode::NO_CONTENT),
-        Err(application::error::AppError::NotFound) => Err(StatusCode::NOT_FOUND),
+        Err(application::error::AppError::NotFound(_)) => Err(StatusCode::NOT_FOUND),
         Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
     }
 }

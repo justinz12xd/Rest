@@ -46,7 +46,7 @@ impl CausaUrgenteRepository for SeaOrmCausaUrgenteRepository {
             .one(&self.db)
             .await
             .map_err(|e| AppError::DbError(e.to_string()))?
-            .ok_or(AppError::NotFound)?;
+            .ok_or(AppError::NotFound("Causa urgente not found".to_string()))?;
         Ok(Self::from_model(m))
     }
 
@@ -81,7 +81,7 @@ impl CausaUrgenteRepository for SeaOrmCausaUrgenteRepository {
             .one(&self.db)
             .await
             .map_err(|e| AppError::DbError(e.to_string()))?
-            .ok_or(AppError::NotFound)?;
+            .ok_or(AppError::NotFound("Causa urgente not found for update".to_string()))?;
 
         if let Some(titulo) = update.titulo {
             model.titulo = Some(titulo);
@@ -119,7 +119,7 @@ impl CausaUrgenteRepository for SeaOrmCausaUrgenteRepository {
             .map_err(|e| AppError::DbError(e.to_string()))?;
         
         if res.rows_affected == 0 {
-            Err(AppError::NotFound)
+            Err(AppError::NotFound("Causa urgente not found for deletion".to_string()))
         } else {
             Ok(())
         }

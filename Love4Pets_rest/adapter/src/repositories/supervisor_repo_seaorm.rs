@@ -42,7 +42,7 @@ impl SupervisorRepository for SeaOrmSupervisorRepository {
             .one(&self.db)
             .await
             .map_err(|e| AppError::DbError(e.to_string()))?
-            .ok_or(AppError::NotFound)?;
+            .ok_or(AppError::NotFound("Supervisor not found".to_string()))?;
         Ok(Self::from_model(m))
     }
 
@@ -68,7 +68,7 @@ impl SupervisorRepository for SeaOrmSupervisorRepository {
             .one(&self.db)
             .await
             .map_err(|e| AppError::DbError(e.to_string()))?
-            .ok_or(AppError::NotFound)?;
+            .ok_or(AppError::NotFound("Supervisor not found for update".to_string()))?;
         
         // Actualizar solo campos presentes
         if let Some(nombre) = update.nombre {
@@ -100,7 +100,7 @@ impl SupervisorRepository for SeaOrmSupervisorRepository {
             .map_err(|e| AppError::DbError(e.to_string()))?;
         
         if res.rows_affected == 0 {
-            Err(AppError::NotFound)
+            Err(AppError::NotFound("Supervisor not found for deletion".to_string()))
         } else {
             Ok(())
         }

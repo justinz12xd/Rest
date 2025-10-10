@@ -39,7 +39,7 @@ impl EspecieRepository for SeaOrmEspecieRepository {
             .one(&self.db)
             .await
             .map_err(|e| AppError::DbError(e.to_string()))?
-            .ok_or(AppError::NotFound)?;
+            .ok_or(AppError::NotFound("Especie not found".to_string()))?;
         Ok(Self::from_model(m))
     }
 
@@ -59,7 +59,7 @@ impl EspecieRepository for SeaOrmEspecieRepository {
             .one(&self.db)
             .await
             .map_err(|e| AppError::DbError(e.to_string()))?
-            .ok_or(AppError::NotFound)?;
+            .ok_or(AppError::NotFound("Especie not found for update".to_string()))?;
         
         if let Some(nombre) = upd.nombre {
             model.nombre = nombre;
@@ -77,7 +77,7 @@ impl EspecieRepository for SeaOrmEspecieRepository {
             .await
             .map_err(|e| AppError::DbError(e.to_string()))?;
         if res.rows_affected == 0 {
-            Err(AppError::NotFound)
+            Err(AppError::NotFound("Especie not found for deletion".to_string()))
         } else {
             Ok(())
         }

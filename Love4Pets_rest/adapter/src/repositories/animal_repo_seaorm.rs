@@ -109,7 +109,7 @@ impl AnimalRepository for SeaOrmAnimalRepository {
                 .map_err(|e| AppError::DbError(e.to_string()))?;
             Ok(Self::from_model(updated))
         } else {
-            Err(AppError::NotFound)
+            Err(AppError::NotFound("Animal not found for update".to_string()))
         }
     }
 
@@ -122,7 +122,7 @@ impl AnimalRepository for SeaOrmAnimalRepository {
         if res.rows_affected == 1 {
             Ok(())
         } else {
-            Err(AppError::NotFound)
+            Err(AppError::NotFound("Animal not found for deletion".to_string()))
         }
     }
 }

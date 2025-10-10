@@ -125,7 +125,7 @@ impl CampaniaRepository for SeaOrmCampaniaRepository {
                 .map_err(|e| AppError::DbError(e.to_string()))?;
             Ok(Self::from_model(updated))
         } else {
-            Err(AppError::NotFound)
+            Err(AppError::NotFound("Campania not found for update".to_string()))
         }
     }
     async fn delete(&self, id: Uuid) -> Result<(), AppError> {
@@ -137,7 +137,7 @@ impl CampaniaRepository for SeaOrmCampaniaRepository {
         if res.rows_affected == 1 {
             Ok(())
         } else {
-            Err(AppError::NotFound)
+            Err(AppError::NotFound("Campania not found for deletion".to_string()))
         }
     }
 }

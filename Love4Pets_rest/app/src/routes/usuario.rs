@@ -3,7 +3,7 @@ use std::sync::Arc;
 use uuid::Uuid;
 use crate::state::AppState;
 use crate::dto::usuario_dto::{CreateUsuarioDto, UpdateUsuarioDto, UsuarioResponse};
-use domain::models::usuario::{Usuario, NewUsuario, UpdateUsuario};
+use domain::models::usuario::{ NewUsuario, UpdateUsuario};
 
 #[utoipa::path(
     get,
@@ -25,7 +25,7 @@ pub async fn get_usuarios(
         contrasenia: u.contrasenia,
         telefono: u.telefono,
         direccion: u.direccion,
-        fecha_registro: u.fecha_registro
+        fecha_registro: u.fecha_registro.map(|dt| dt.to_rfc3339()),
     }).collect();
     
     Ok(Json(response))
@@ -46,7 +46,7 @@ pub async fn get_usuario_by_id(
     State(state): State<Arc<AppState>>,
     Path(id): Path<Uuid>
 ) -> Result<Json<UsuarioResponse>, (StatusCode, String)> {
-    let usuario = state.usuario_service.get_by_id(id).await
+    let usuario = state.usuario_service.find_by_id(id).await
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     let response = UsuarioResponse {
@@ -56,7 +56,7 @@ pub async fn get_usuario_by_id(
         contrasenia: usuario.contrasenia,
         telefono: usuario.telefono,
         direccion: usuario.direccion,
-        fecha_registro: usuario.fecha_registro
+        fecha_registro: usuario.fecha_registro.map(|dt| dt.to_rfc3339()),
     };
 
     Ok(Json(response))
@@ -93,7 +93,7 @@ pub async fn create_usuario(
         contrasenia: usuario.contrasenia,
         telefono: usuario.telefono,
         direccion: usuario.direccion,
-        fecha_registro: usuario.fecha_registro
+        fecha_registro: usuario.fecha_registro.map(|dt| dt.to_rfc3339()),
     };
 
     Ok((StatusCode::CREATED, Json(response)))
@@ -123,10 +123,10 @@ pub async fn update_usuario(
         contrasenia: payload.contrasenia,
         telefono: payload.telefono,
         direccion: payload.direccion,
-        fecha_registro: payload.fecha_registro
+        fecha_registro: payload.fecha_registro,
     };
 
-    let usuario = state.usuario_service.update(updated_usuario).await
+    let usuario = state.usuario_service.update(id, updated_usuario).await
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
     let response = UsuarioResponse {
@@ -136,7 +136,7 @@ pub async fn update_usuario(
         contrasenia: usuario.contrasenia,
         telefono: usuario.telefono,
         direccion: usuario.direccion,
-        fecha_registro: usuario.fecha_registro
+        fecha_registro: usuario.fecha_registro.map(|dt| dt.to_rfc3339()),
     };
 
     Ok(Json(response))

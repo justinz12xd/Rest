@@ -19,10 +19,7 @@ impl UsuarioService {
     }
 
     pub async fn find_by_id(&self, id: Uuid) -> Result<Usuario, AppError> {
-        match self.repo.get_by_id(id).await? {
-            Some(usuario) => Ok(usuario),
-            None => Err(AppError::NotFound(format!("Usuario con id {} no fue encontrado", id))),
-        }
+        self.repo.find_by_id(id).await
     }
 
     pub async fn create(&self, new: NewUsuario) -> Result<Usuario, AppError> {

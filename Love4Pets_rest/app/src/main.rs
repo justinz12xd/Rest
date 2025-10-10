@@ -8,11 +8,13 @@ use adapter::repositories::especie_repo_seaorm::SeaOrmEspecieRepository;
 use adapter::repositories::supervisor_repo_seaorm::SeaOrmSupervisorRepository;
 use adapter::repositories::compania_repo_seaorm::SeaOrmCampaniaRepository;
 use adapter::repositories::causa_urgente_repo_seaorm::SeaOrmCausaUrgenteRepository;
+use adapter::repositories::usuario_repo_seaorm::SeaOrmUsuarioRepository;
 use application::services::animal_service::AnimalService;
 use application::services::especie_service::EspecieService;
 use application::services::supervisor_service::SupervisorService;
 use application::services::campania_service::CampaniaService;
 use application::services::causa_urgente_service::CausaUrgenteService;
+use application::services::usuario_service::UsuarioService;
 
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
@@ -64,7 +66,12 @@ use crate::state::AppState;
         routes::causa_urgente::get_causa_urgente_by_id,
         routes::causa_urgente::create_causa_urgente,
         routes::causa_urgente::update_causa_urgente,
-        routes::causa_urgente::delete_causa_urgente
+        routes::causa_urgente::delete_causa_urgente,
+        routes::usuario::get_usuarios,
+        routes::usuario::get_usuario_by_id,
+        routes::usuario::create_usuario,
+        routes::usuario::update_usuario,
+        routes::usuario::delete_usuario
     ),
     components(
         schemas(
@@ -83,6 +90,9 @@ use crate::state::AppState;
             dto::causa_urgente_dto::CausaUrgenteResponse,
             dto::causa_urgente_dto::CreateCausaUrgenteDto,
             dto::causa_urgente_dto::UpdateCausaUrgenteDto,
+            dto::usuario_dto::UsuarioResponse,
+            dto::usuario_dto::CreateUsuarioDto,
+            dto::usuario_dto::UpdateUsuarioDto,
             domain::models::animal::Animal,
             domain::models::animal::NewAnimal,
             domain::models::animal::UpdateAnimal
@@ -93,7 +103,8 @@ use crate::state::AppState;
         (name = "especies", description = "Species management endpoints"),
         (name = "supervisores", description = "Supervisor management endpoints"),
         (name = "campanias", description = "Campaign management endpoints"),
-        (name = "causas_urgentes", description = "Urgent cause management endpoints")
+        (name = "causas_urgentes", description = "Urgent cause management endpoints"),
+        (name = "usuarios", description = "User management endpoints")
     ),
     info(
         title = "Love4Pets API", 
@@ -117,6 +128,7 @@ async fn main() -> anyhow::Result<()> {
     let supervisor_repo = SeaOrmSupervisorRepository::new(db.clone());
     let campania_repo = SeaOrmCampaniaRepository::new(db.clone());
     let causa_urgente_repo = SeaOrmCausaUrgenteRepository::new(db.clone());
+    let usuario_repo = SeaOrmUsuarioRepository::new(db.clone());
     
     // coerciona a trait object
     let animal_repo_arc: Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
@@ -124,6 +136,7 @@ async fn main() -> anyhow::Result<()> {
     let supervisor_repo_arc: Arc<dyn application::ports::supervisor_repository::SupervisorRepository> = Arc::new(supervisor_repo);
     let campania_repo_arc: Arc<dyn application::ports::campania_repository::CampaniaRepository> = Arc::new(campania_repo);
     let causa_urgente_repo_arc: Arc<dyn application::ports::causa_urgente_repository::CausaUrgenteRepository> = Arc::new(causa_urgente_repo);
+    let usuario_repo_arc: Arc<dyn application::ports::usuario_repository::UsuarioRepository> = Arc::new(usuario_repo);
 
     // crea los services (usecases)
     let animal_service = AnimalService::new(animal_repo_arc.clone());
@@ -131,6 +144,7 @@ async fn main() -> anyhow::Result<()> {
     let supervisor_service = SupervisorService::new(supervisor_repo_arc.clone());
     let campania_service = CampaniaService::new(campania_repo_arc.clone());
     let causa_urgente_service = CausaUrgenteService::new(causa_urgente_repo_arc.clone());
+    let usuario_service = UsuarioService::new(usuario_repo_arc.clone());
     
     let app_state = AppState {
         animal_service: Arc::new(animal_service),
@@ -138,6 +152,7 @@ async fn main() -> anyhow::Result<()> {
         supervisor_service: Arc::new(supervisor_service),
         campania_service: Arc::new(campania_service),
         causa_urgente_service: Arc::new(causa_urgente_service),
+        usuario_service: Arc::new(usuario_service),
     };
     let shared = Arc::new(app_state);
 
@@ -172,6 +187,12 @@ async fn main() -> anyhow::Result<()> {
             get(routes::causa_urgente::get_causa_urgente_by_id)
             .put(routes::causa_urgente::update_causa_urgente)
             .delete(routes::causa_urgente::delete_causa_urgente)
+        )
+        .route("/usuarios", get(routes::usuario::get_usuarios).post(routes::usuario::create_usuario))
+        .route("/usuarios/{id}",
+            get(routes::usuario::get_usuario_by_id)
+            .put(routes::usuario::update_usuario)
+            .delete(routes::usuario::delete_usuario)
         )
         .merge(SwaggerUi::new("/swagger-ui").url("/api-doc/openapi.json", ApiDoc::openapi()))
         .with_state(shared)
