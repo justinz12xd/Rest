@@ -12,6 +12,7 @@ use adapter::repositories::usuario_repo_seaorm::SeaOrmUsuarioRepository;
 use adapter::repositories::tipo_campania_seaorm::SeaOrmTipoCampaniaRepository;
 use adapter::repositories::voluntario_repo_seaorm::SeaOrmVoluntarioRepository;
 use adapter::repositories::publicacion_repo_seaorm::SeaOrmPublicacionRepository;
+use adapter::repositories::adopcion_repo_seaorm::SeaOrmAdopcionRepository;
 use application::services::animal_service::AnimalService;
 use application::services::especie_service::EspecieService;
 use application::services::supervisor_service::SupervisorService;
@@ -21,6 +22,7 @@ use application::services::usuario_service::UsuarioService;
 use application::services::tipo_campania_service::TipoCampaniaService;
 use application::services::voluntario_service::VoluntarioService;
 use application::services::publicacion_service::PublicacionService;
+use application::services::adopcion_service::AdopcionService;
 
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
@@ -36,6 +38,7 @@ mod dto {
     pub mod tipo_campania_dto;
     pub mod voluntario_dto;
     pub mod publicacion_dto;
+    pub mod adopcion_dto;
 }
 mod routes {
     pub mod animal;
@@ -47,6 +50,7 @@ mod routes {
     pub mod tipo_campania;
     pub mod voluntario;
     pub mod publicacion;
+    pub mod adopcion;
 }
 
 use crate::state::AppState;
@@ -98,7 +102,12 @@ use crate::state::AppState;
         routes::publicacion::get_publicacion_by_id,
         routes::publicacion::create_publicacion,
         routes::publicacion::update_publicacion,
-        routes::publicacion::delete_publicacion
+        routes::publicacion::delete_publicacion,
+        routes::adopcion::list_adopciones,
+        routes::adopcion::get_adopcion_by_id,
+        routes::adopcion::create_adopcion,
+        routes::adopcion::update_adopcion,
+        routes::adopcion::delete_adopcion
     ),
     components(
         schemas(
@@ -129,6 +138,9 @@ use crate::state::AppState;
             dto::publicacion_dto::PublicacionResponse,
             dto::publicacion_dto::CreatePublicacionDto,
             dto::publicacion_dto::UpdatePublicacionDto,
+            dto::adopcion_dto::AdopcionResponse,
+            dto::adopcion_dto::CreateAdopcionDto,
+            dto::adopcion_dto::UpdateAdopcionDto,
             domain::models::animal::Animal,
             domain::models::animal::NewAnimal,
             domain::models::animal::UpdateAnimal
@@ -143,7 +155,8 @@ use crate::state::AppState;
         (name = "usuarios", description = "User management endpoints"),
         (name = "tipo_campanias", description = "Campaign type management endpoints"),
         (name = "voluntarios", description = "Volunteer management endpoints"),
-        (name = "publicaciones", description = "Publication management endpoints")
+        (name = "publicaciones", description = "Publication management endpoints"),
+        (name = "adopciones", description = "Adoption management endpoints")
     ),
     info(
         title = "Love4Pets API", 
@@ -171,6 +184,7 @@ async fn main() -> anyhow::Result<()> {
     let tipo_campania_repo = SeaOrmTipoCampaniaRepository::new(db.clone());
     let voluntario_repo = SeaOrmVoluntarioRepository::new(db.clone());
     let publicacion_repo = SeaOrmPublicacionRepository::new(db.clone());
+    let adopcion_repo = SeaOrmAdopcionRepository::new(db.clone());
     
     // coerciona a trait object
     let animal_repo_arc: Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
@@ -182,6 +196,7 @@ async fn main() -> anyhow::Result<()> {
     let tipo_campania_repo_arc: Arc<dyn application::ports::tipo_campania_repository::TipoCampaniaRepository> = Arc::new(tipo_campania_repo);
     let voluntario_repo_arc: Arc<dyn application::ports::voluntario_repository::VoluntarioRepository> = Arc::new(voluntario_repo);
     let publicacion_repo_arc: Arc<dyn application::ports::publicacion_repository::PublicacionRepository> = Arc::new(publicacion_repo);
+    let adopcion_repo_arc: Arc<dyn application::ports::adopcion_repository::AdopcionRepository> = Arc::new(adopcion_repo);
 
     // crea los services (usecases)
     let animal_service = AnimalService::new(animal_repo_arc.clone());
@@ -193,6 +208,7 @@ async fn main() -> anyhow::Result<()> {
     let tipo_campania_service = TipoCampaniaService::new(tipo_campania_repo_arc.clone());
     let voluntario_service = VoluntarioService::new(voluntario_repo_arc.clone());
     let publicacion_service = PublicacionService::new(publicacion_repo_arc.clone());
+    let adopcion_service = AdopcionService::new(adopcion_repo_arc.clone());
     
     let app_state = AppState {
         animal_service: Arc::new(animal_service),
@@ -204,6 +220,7 @@ async fn main() -> anyhow::Result<()> {
         tipo_campania_service: Arc::new(tipo_campania_service),
         voluntario_service: Arc::new(voluntario_service),
         publicacion_service: Arc::new(publicacion_service),
+        adopcion_service: Arc::new(adopcion_service),
     };
     let shared = Arc::new(app_state);
 
@@ -263,9 +280,16 @@ async fn main() -> anyhow::Result<()> {
             .put(routes::publicacion::update_publicacion)
             .delete(routes::publicacion::delete_publicacion)
         )
+        .route("/adopciones", get(routes::adopcion::list_adopciones).post(routes::adopcion::create_adopcion))
+        .route("/adopciones/{id}",
+            get(routes::adopcion::get_adopcion_by_id)
+            .put(routes::adopcion::update_adopcion)
+            .delete(routes::adopcion::delete_adopcion)
+        )
         .merge(SwaggerUi::new("/swagger-ui").url("/api-doc/openapi.json", ApiDoc::openapi()))
         .with_state(shared)
         .layer(CorsLayer::new().allow_origin(Any));
+
 
     println!("Server running at http://localhost:8080");
     let listener = tokio::net::TcpListener::bind("localhost:8080").await?;

@@ -8,6 +8,7 @@ use application::services::causa_urgente_service::CausaUrgenteService;
 use application::services::tipo_campania_service::TipoCampaniaService;
 use application::services::voluntario_service::VoluntarioService;
 use application::services::publicacion_service::PublicacionService;
+use application::services::adopcion_service::AdopcionService;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -20,4 +21,5 @@ pub struct AppState {
     pub tipo_campania_service: Arc<TipoCampaniaService>,
     pub voluntario_service: Arc<VoluntarioService>,
     pub publicacion_service: Arc<PublicacionService>,
+    pub adopcion_service: Arc<AdopcionService>,
 }

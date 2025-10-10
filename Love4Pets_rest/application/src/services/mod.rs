@@ -7,3 +7,4 @@ pub mod causa_urgente_service;
 pub mod tipo_campania_service;
 pub mod voluntario_service;
 pub mod publicacion_service;
+pub mod adopcion_service;
