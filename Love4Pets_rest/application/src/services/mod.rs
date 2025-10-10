@@ -5,3 +5,4 @@ pub mod supervisor_service;
 pub mod usuario_service;
 pub mod causa_urgente_service;
 pub mod tipo_campania_service;
+pub mod voluntario_service;

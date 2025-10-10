@@ -9,14 +9,22 @@ use adapter::repositories::supervisor_repo_seaorm::SeaOrmSupervisorRepository;
 use adapter::repositories::compania_repo_seaorm::SeaOrmCampaniaRepository;
 use adapter::repositories::causa_urgente_repo_seaorm::SeaOrmCausaUrgenteRepository;
 use adapter::repositories::usuario_repo_seaorm::SeaOrmUsuarioRepository;
+<<<<<<< HEAD
 use adapter::repositories::tipo_campania_seaorm::SeaOrmTipoCampaniaRepository;
+=======
+use adapter::repositories::voluntario_repo_seaorm::SeaOrmVoluntarioRepository;
+>>>>>>> 1b584ba53f53b6a186c9b8b211ca5774ffa8267b
 use application::services::animal_service::AnimalService;
 use application::services::especie_service::EspecieService;
 use application::services::supervisor_service::SupervisorService;
 use application::services::campania_service::CampaniaService;
 use application::services::causa_urgente_service::CausaUrgenteService;
 use application::services::usuario_service::UsuarioService;
+<<<<<<< HEAD
 use application::services::tipo_campania_service::TipoCampaniaService;
+=======
+use application::services::voluntario_service::VoluntarioService;
+>>>>>>> 1b584ba53f53b6a186c9b8b211ca5774ffa8267b
 
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
@@ -29,7 +37,11 @@ mod dto {
     pub mod campania_dto;
     pub mod causa_urgente_dto;
     pub mod usuario_dto;
+<<<<<<< HEAD
     pub mod tipo_campania_dto;
+=======
+    pub mod voluntario_dto;
+>>>>>>> 1b584ba53f53b6a186c9b8b211ca5774ffa8267b
 }
 mod routes {
     pub mod animal;
@@ -38,7 +50,11 @@ mod routes {
     pub mod campania;
     pub mod causa_urgente;
     pub mod usuario;
+<<<<<<< HEAD
     pub mod tipo_campania;
+=======
+    pub mod voluntario;
+>>>>>>> 1b584ba53f53b6a186c9b8b211ca5774ffa8267b
 }
 
 use crate::state::AppState;
@@ -76,11 +92,19 @@ use crate::state::AppState;
         routes::usuario::create_usuario,
         routes::usuario::update_usuario,
         routes::usuario::delete_usuario,
+<<<<<<< HEAD
         routes::tipo_campania::get_tipo_campanias,
         routes::tipo_campania::get_tipo_campania_by_id,
         routes::tipo_campania::create_tipo_campania,
         routes::tipo_campania::update_tipo_campania,
         routes::tipo_campania::delete_tipo_campania
+=======
+        routes::voluntario::list_voluntarios,
+        routes::voluntario::find_by_id,
+        routes::voluntario::create_voluntario,
+        routes::voluntario::update_voluntario,
+        routes::voluntario::delete_voluntario
+>>>>>>> 1b584ba53f53b6a186c9b8b211ca5774ffa8267b
     ),
     components(
         schemas(
@@ -102,9 +126,15 @@ use crate::state::AppState;
             dto::usuario_dto::UsuarioResponse,
             dto::usuario_dto::CreateUsuarioDto,
             dto::usuario_dto::UpdateUsuarioDto,
+<<<<<<< HEAD
             dto::tipo_campania_dto::TipoCampaniaResponse,
             dto::tipo_campania_dto::CreateTipoCampaniaDto,
             dto::tipo_campania_dto::UpdateTipoCampaniaDto,
+=======
+            dto::voluntario_dto::VoluntarioResponse,
+            dto::voluntario_dto::CreateVoluntarioDto,
+            dto::voluntario_dto::UpdateVoluntarioDto,
+>>>>>>> 1b584ba53f53b6a186c9b8b211ca5774ffa8267b
             domain::models::animal::Animal,
             domain::models::animal::NewAnimal,
             domain::models::animal::UpdateAnimal
@@ -117,7 +147,11 @@ use crate::state::AppState;
         (name = "campanias", description = "Campaign management endpoints"),
         (name = "causas_urgentes", description = "Urgent cause management endpoints"),
         (name = "usuarios", description = "User management endpoints"),
+<<<<<<< HEAD
         (name = "tipo_campanias", description = "Campaign type management endpoints")
+=======
+        (name = "voluntarios", description = "Volunteer management endpoints")
+>>>>>>> 1b584ba53f53b6a186c9b8b211ca5774ffa8267b
     ),
     info(
         title = "Love4Pets API", 
@@ -143,6 +177,7 @@ async fn main() -> anyhow::Result<()> {
     let causa_urgente_repo = SeaOrmCausaUrgenteRepository::new(db.clone());
     let usuario_repo = SeaOrmUsuarioRepository::new(db.clone());
     let tipo_campania_repo = SeaOrmTipoCampaniaRepository::new(db.clone());
+    let voluntario_repo = SeaOrmVoluntarioRepository::new(db.clone());
     
     // coerciona a trait object
     let animal_repo_arc: Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
@@ -152,6 +187,7 @@ async fn main() -> anyhow::Result<()> {
     let causa_urgente_repo_arc: Arc<dyn application::ports::causa_urgente_repository::CausaUrgenteRepository> = Arc::new(causa_urgente_repo);
     let usuario_repo_arc: Arc<dyn application::ports::usuario_repository::UsuarioRepository> = Arc::new(usuario_repo);
     let tipo_campania_repo_arc: Arc<dyn application::ports::tipo_campania_repository::TipoCampaniaRepository> = Arc::new(tipo_campania_repo);
+    let voluntario_repo_arc: Arc<dyn application::ports::voluntario_repository::VoluntarioRepository> = Arc::new(voluntario_repo);
 
     // crea los services (usecases)
     let animal_service = AnimalService::new(animal_repo_arc.clone());
@@ -161,6 +197,7 @@ async fn main() -> anyhow::Result<()> {
     let causa_urgente_service = CausaUrgenteService::new(causa_urgente_repo_arc.clone());
     let usuario_service = UsuarioService::new(usuario_repo_arc.clone());
     let tipo_campania_service = TipoCampaniaService::new(tipo_campania_repo_arc.clone());
+    let voluntario_service = VoluntarioService::new(voluntario_repo_arc.clone());
     
     let app_state = AppState {
         animal_service: Arc::new(animal_service),
@@ -170,6 +207,7 @@ async fn main() -> anyhow::Result<()> {
         causa_urgente_service: Arc::new(causa_urgente_service),
         usuario_service: Arc::new(usuario_service),
         tipo_campania_service: Arc::new(tipo_campania_service),
+        voluntario_service: Arc::new(voluntario_service),
     };
     let shared = Arc::new(app_state);
 
@@ -216,6 +254,11 @@ async fn main() -> anyhow::Result<()> {
             get(routes::tipo_campania::get_tipo_campania_by_id)
             .put(routes::tipo_campania::update_tipo_campania)
             .delete(routes::tipo_campania::delete_tipo_campania)
+        .route("/voluntarios", get(routes::voluntario::list_voluntarios).post(routes::voluntario::create_voluntario))
+        .route("/voluntarios/{id}",
+            get(routes::voluntario::find_by_id)
+            .put(routes::voluntario::update_voluntario)
+            .delete(routes::voluntario::delete_voluntario)
         )
         .merge(SwaggerUi::new("/swagger-ui").url("/api-doc/openapi.json", ApiDoc::openapi()))
         .with_state(shared)

@@ -5,6 +5,8 @@ pub mod supervisor;
 pub mod usuario;
 pub mod causa_urgente;
 pub mod tipo_campania;
+pub mod voluntario;
+
 
 pub use animal::{Animal, NewAnimal, UpdateAnimal}; 
 pub use campania::{Campania, NewCampania, UpdateCampania};  
