@@ -14,16 +14,6 @@ pub struct CreateUsuarioDto {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
-pub struct NewUsuarioDto {
-    pub nombre: String,
-    pub email: String,
-    pub contrasenia: String,
-    pub telefono: Option<String>,
-    pub direccion: Option<String>,
-    pub fecha_registro: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct UsuarioResponse {
     pub id_usuario: Uuid,
     pub nombre: String,

@@ -9,12 +9,14 @@ use adapter::repositories::supervisor_repo_seaorm::SeaOrmSupervisorRepository;
 use adapter::repositories::compania_repo_seaorm::SeaOrmCampaniaRepository;
 use adapter::repositories::causa_urgente_repo_seaorm::SeaOrmCausaUrgenteRepository;
 use adapter::repositories::usuario_repo_seaorm::SeaOrmUsuarioRepository;
+use adapter::repositories::tipo_campania_seaorm::SeaOrmTipoCampaniaRepository;
 use application::services::animal_service::AnimalService;
 use application::services::especie_service::EspecieService;
 use application::services::supervisor_service::SupervisorService;
 use application::services::campania_service::CampaniaService;
 use application::services::causa_urgente_service::CausaUrgenteService;
 use application::services::usuario_service::UsuarioService;
+use application::services::tipo_campania_service::TipoCampaniaService;
 
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
@@ -27,6 +29,7 @@ mod dto {
     pub mod campania_dto;
     pub mod causa_urgente_dto;
     pub mod usuario_dto;
+    pub mod tipo_campania_dto;
 }
 mod routes {
     pub mod animal;
@@ -35,6 +38,7 @@ mod routes {
     pub mod campania;
     pub mod causa_urgente;
     pub mod usuario;
+    pub mod tipo_campania;
 }
 
 use crate::state::AppState;
@@ -71,7 +75,12 @@ use crate::state::AppState;
         routes::usuario::get_usuario_by_id,
         routes::usuario::create_usuario,
         routes::usuario::update_usuario,
-        routes::usuario::delete_usuario
+        routes::usuario::delete_usuario,
+        routes::tipo_campania::get_tipo_campanias,
+        routes::tipo_campania::get_tipo_campania_by_id,
+        routes::tipo_campania::create_tipo_campania,
+        routes::tipo_campania::update_tipo_campania,
+        routes::tipo_campania::delete_tipo_campania
     ),
     components(
         schemas(
@@ -93,6 +102,9 @@ use crate::state::AppState;
             dto::usuario_dto::UsuarioResponse,
             dto::usuario_dto::CreateUsuarioDto,
             dto::usuario_dto::UpdateUsuarioDto,
+            dto::tipo_campania_dto::TipoCampaniaResponse,
+            dto::tipo_campania_dto::CreateTipoCampaniaDto,
+            dto::tipo_campania_dto::UpdateTipoCampaniaDto,
             domain::models::animal::Animal,
             domain::models::animal::NewAnimal,
             domain::models::animal::UpdateAnimal
@@ -104,7 +116,8 @@ use crate::state::AppState;
         (name = "supervisores", description = "Supervisor management endpoints"),
         (name = "campanias", description = "Campaign management endpoints"),
         (name = "causas_urgentes", description = "Urgent cause management endpoints"),
-        (name = "usuarios", description = "User management endpoints")
+        (name = "usuarios", description = "User management endpoints"),
+        (name = "tipo_campanias", description = "Campaign type management endpoints")
     ),
     info(
         title = "Love4Pets API", 
@@ -129,6 +142,7 @@ async fn main() -> anyhow::Result<()> {
     let campania_repo = SeaOrmCampaniaRepository::new(db.clone());
     let causa_urgente_repo = SeaOrmCausaUrgenteRepository::new(db.clone());
     let usuario_repo = SeaOrmUsuarioRepository::new(db.clone());
+    let tipo_campania_repo = SeaOrmTipoCampaniaRepository::new(db.clone());
     
     // coerciona a trait object
     let animal_repo_arc: Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
@@ -137,6 +151,7 @@ async fn main() -> anyhow::Result<()> {
     let campania_repo_arc: Arc<dyn application::ports::campania_repository::CampaniaRepository> = Arc::new(campania_repo);
     let causa_urgente_repo_arc: Arc<dyn application::ports::causa_urgente_repository::CausaUrgenteRepository> = Arc::new(causa_urgente_repo);
     let usuario_repo_arc: Arc<dyn application::ports::usuario_repository::UsuarioRepository> = Arc::new(usuario_repo);
+    let tipo_campania_repo_arc: Arc<dyn application::ports::tipo_campania_repository::TipoCampaniaRepository> = Arc::new(tipo_campania_repo);
 
     // crea los services (usecases)
     let animal_service = AnimalService::new(animal_repo_arc.clone());
@@ -145,6 +160,7 @@ async fn main() -> anyhow::Result<()> {
     let campania_service = CampaniaService::new(campania_repo_arc.clone());
     let causa_urgente_service = CausaUrgenteService::new(causa_urgente_repo_arc.clone());
     let usuario_service = UsuarioService::new(usuario_repo_arc.clone());
+    let tipo_campania_service = TipoCampaniaService::new(tipo_campania_repo_arc.clone());
     
     let app_state = AppState {
         animal_service: Arc::new(animal_service),
@@ -153,6 +169,7 @@ async fn main() -> anyhow::Result<()> {
         campania_service: Arc::new(campania_service),
         causa_urgente_service: Arc::new(causa_urgente_service),
         usuario_service: Arc::new(usuario_service),
+        tipo_campania_service: Arc::new(tipo_campania_service),
     };
     let shared = Arc::new(app_state);
 
@@ -193,6 +210,12 @@ async fn main() -> anyhow::Result<()> {
             get(routes::usuario::get_usuario_by_id)
             .put(routes::usuario::update_usuario)
             .delete(routes::usuario::delete_usuario)
+        )
+        .route("/tipo_campanias", get(routes::tipo_campania::get_tipo_campanias).post(routes::tipo_campania::create_tipo_campania))
+        .route("/tipo_campanias/{id}",
+            get(routes::tipo_campania::get_tipo_campania_by_id)
+            .put(routes::tipo_campania::update_tipo_campania)
+            .delete(routes::tipo_campania::delete_tipo_campania)
         )
         .merge(SwaggerUi::new("/swagger-ui").url("/api-doc/openapi.json", ApiDoc::openapi()))
         .with_state(shared)
