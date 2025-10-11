@@ -10,3 +10,4 @@ pub mod publicacion_service;
 pub mod adopcion_service;
 pub mod refugio_service;
 pub mod seguimiento_service;
+pub mod donacion_service;

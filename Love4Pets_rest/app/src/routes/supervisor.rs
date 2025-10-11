@@ -11,7 +11,8 @@ use domain::models::supervisor::{NewSupervisor, UpdateSupervisor};
     path = "/supervisors",
     responses(
         (status = 200, description = "List of supervisors successfully retrieved", body = Vec<SupervisorResponse>)
-    )
+    ),
+    tag = "supervisores"
 )]
 
 pub async fn get_supervisors(
@@ -41,7 +42,8 @@ pub async fn get_supervisors(
     responses(
         (status = 200, description = "Supervisor found successfully", body = SupervisorResponse),
         (status = 404, description = "Supervisor not found")
-    )
+    ),
+    tag = "supervisores"
 )]
 
 pub async fn get_supervisor_by_id(
@@ -70,7 +72,8 @@ pub async fn get_supervisor_by_id(
     responses(
         (status = 201, description = "Supervisor created successfully", body = SupervisorResponse),
         (status = 500, description = "Internal server error")
-    )
+    ),
+    tag = "supervisores"
 )]
 
 pub async fn create_supervisor(
@@ -111,7 +114,8 @@ pub async fn create_supervisor(
         (status = 400, description = "Invalid input"),
         (status = 404, description = "Supervisor not found"),
         (status = 500, description = "Internal server error")
-    )
+    ),
+    tag = "supervisores"
 )]
 
 pub async fn update_supervisor(
@@ -151,7 +155,8 @@ pub async fn update_supervisor(
         (status = 204, description = "Supervisor deleted successfully"),
         (status = 404, description = "Supervisor not found"),
         (status = 500, description = "Internal server error")
-    )
+    ),
+    tag = "supervisores"
 )]
 pub async fn delete_supervisor(
     State(state): State<Arc<AppState>>,

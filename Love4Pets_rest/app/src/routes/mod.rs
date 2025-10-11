@@ -7,3 +7,4 @@ pub mod usuario;
 pub mod tipo_campania;
 pub mod voluntario;
 pub mod publicacion;
+pub mod donacion;

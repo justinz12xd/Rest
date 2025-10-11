@@ -11,7 +11,8 @@ use domain::models::tipo_campania::{NewTipoCampania, UpdateTipoCampania};
     path = "/tipo_campanias",
     responses(
         (status = 200, description = "List of tipo_campanias successfully retrieved", body = Vec<TipoCampaniaResponse>)
-    )
+    ),
+    tag = "tipo_campanias"
 )]  
 
 pub async fn get_tipo_campanias(
@@ -39,7 +40,8 @@ pub async fn get_tipo_campanias(
     responses(
         (status = 200, description = "TipoCampania found successfully", body = TipoCampaniaResponse),
         (status = 404, description = "TipoCampania not found")
-    )
+    ),
+    tag = "tipo_campanias"
 )]
 
 pub async fn get_tipo_campania_by_id(
@@ -67,7 +69,8 @@ pub async fn get_tipo_campania_by_id(
     responses(
         (status = 201, description = "TipoCampania created successfully", body = TipoCampaniaResponse),
         (status = 400, description = "Invalid input")
-    )
+    ),
+    tag = "tipo_campanias"
 )]
 
 pub async fn create_tipo_campania(
@@ -103,7 +106,8 @@ pub async fn create_tipo_campania(
         (status = 200, description = "TipoCampania updated successfully", body = TipoCampaniaResponse),
         (status = 400, description = "Invalid input"),
         (status = 404, description = "TipoCampania not found")
-    )
+    ),
+    tag = "tipo_campanias"
 )]
 
 pub async fn update_tipo_campania(
@@ -136,7 +140,8 @@ pub async fn update_tipo_campania(
     responses(
         (status = 204, description = "TipoCampania deleted successfully"),
         (status = 404, description = "TipoCampania not found")
-    )
+    ),
+    tag = "tipo_campanias"
 )]
 
 pub async fn delete_tipo_campania(

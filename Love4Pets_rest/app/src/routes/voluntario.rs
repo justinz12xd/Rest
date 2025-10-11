@@ -15,7 +15,8 @@ use domain::models::voluntario::{NewVoluntario, UpdateVoluntario};
     path = "/voluntarios",
     responses(
         (status = 200, description = "List of voluntarios successfully retrieved", body = Vec<VoluntarioResponse>)
-    )
+    ),
+    tag = "voluntarios"
 )]
 pub async fn list_voluntarios(State(state): State<Arc<AppState>>) -> Result<Json<Vec<VoluntarioResponse>>, (StatusCode, String)> {
     let voluntarios = state.voluntario_service.list().await
@@ -40,7 +41,8 @@ pub async fn list_voluntarios(State(state): State<Arc<AppState>>) -> Result<Json
     ),
     params(
         ("id" = Uuid, Path, description = "Voluntario database id")
-    )
+    ),
+    tag = "voluntarios"
 )]
 pub async fn find_by_id(
     State(state): State<Arc<AppState>>,
@@ -67,7 +69,8 @@ pub async fn find_by_id(
     request_body = CreateVoluntarioDto,
     responses(
         (status = 201, description = "Voluntario created successfully", body = VoluntarioResponse)
-    )
+    ),
+    tag = "voluntarios"
 )]
 pub async fn create_voluntario(
     State(state): State<Arc<AppState>>,
@@ -105,7 +108,8 @@ pub async fn create_voluntario(
     ),
     params(
         ("id" = Uuid, Path, description = "Voluntario database id")
-    )
+    ),
+    tag = "voluntarios"
 )]
 pub async fn update_voluntario(
     State(state): State<Arc<AppState>>,
@@ -143,7 +147,8 @@ pub async fn update_voluntario(
     ),
     params(
         ("id" = Uuid, Path, description = "Voluntario database id")
-    )
+    ),
+    tag = "voluntarios"
 )]
 pub async fn delete_voluntario(
     State(state): State<Arc<AppState>>,
