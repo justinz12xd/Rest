@@ -34,6 +34,9 @@ use application::services::{
     donacion_service::DonacionService,
 };
 
+use crate::config::SupabaseConfig;
+use crate::infrastructure::storage::SupabaseStorageService;
+
 use application::ports::{
     animal_repository::AnimalRepository,
     especie_repository::EspecieRepository,
@@ -95,7 +98,9 @@ pub struct RepositoryContainer {
 }
 
 /// Crea todos los servicios a partir de los repositorios
-pub fn create_services(repos: RepositoryContainer) -> Arc<AppState> {
+pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConfig) -> Arc<AppState> {
+    let storage_service = SupabaseStorageService::new(supabase_config);
+    
     let app_state = AppState {
         animal_service: Arc::new(AnimalService::new(repos.animal)),
         especie_service: Arc::new(EspecieService::new(repos.especie)),
@@ -110,6 +115,7 @@ pub fn create_services(repos: RepositoryContainer) -> Arc<AppState> {
         refugio_service: Arc::new(RefugioService::new(repos.refugio)),
         seguimiento_service: Arc::new(SeguimientoService::new(repos.seguimiento)),
         donacion_service: Arc::new(DonacionService::new(repos.donacion)),
+        storage_service: Arc::new(storage_service),
     };
     
     Arc::new(app_state)

@@ -152,6 +152,23 @@ pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
             .delete(handlers::donacion::delete_donacion)
         )
         
+        // Rutas de Storage
+        .route("/storage/upload",
+            axum::routing::post(handlers::storage::upload_file)
+        )
+        .route("/storage/list",
+            get(handlers::storage::list_files)
+        )
+        .route("/storage/buckets",
+            axum::routing::post(handlers::storage::create_bucket)
+        )
+        .route("/storage/delete",
+            axum::routing::delete(handlers::storage::delete_file)
+        )
+        .route("/storage/url",
+            get(handlers::storage::get_public_url)
+        )
+        
         // Swagger UI
         .merge(
             SwaggerUi::new("/swagger-ui")

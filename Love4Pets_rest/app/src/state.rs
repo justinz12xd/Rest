@@ -12,6 +12,7 @@ use application::services::adopcion_service::AdopcionService;
 use application::services::refugio_service::RefugioService;
 use application::services::seguimiento_service::SeguimientoService;
 use application::services::donacion_service::DonacionService;
+use crate::infrastructure::storage::SupabaseStorageService;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -28,4 +29,5 @@ pub struct AppState {
     pub refugio_service: Arc<RefugioService>,
     pub seguimiento_service: Arc<SeguimientoService>,
     pub donacion_service: Arc<DonacionService>,
+    pub storage_service: Arc<SupabaseStorageService>,
 }

@@ -7,6 +7,15 @@ pub struct AppConfig {
     pub database_url: String,
     pub host: String,
     pub port: u16,
+    pub supabase: SupabaseConfig,
+}
+
+/// Configuración específica para Supabase
+#[derive(Debug, Clone)]
+pub struct SupabaseConfig {
+    pub url: String,
+    pub key: String,
+    pub storage_url: String,
 }
 
 impl AppConfig {
@@ -25,10 +34,23 @@ impl AppConfig {
             .parse::<u16>()
             .expect("PORT must be a valid number");
         
+        let supabase_url = std::env::var("SUPABASE_URL")
+            .expect("SUPABASE_URL must be set in .env file");
+        
+        let supabase_key = std::env::var("SUPABASE_KEY")
+            .expect("SUPABASE_KEY must be set in .env file");
+        
+        let supabase_config = SupabaseConfig {
+            url: supabase_url.clone(),
+            key: supabase_key,
+            storage_url: format!("{}/storage/v1", supabase_url),
+        };
+        
         Ok(Self {
             database_url,
             host,
             port,
+            supabase: supabase_config,
         })
     }
     

@@ -16,6 +16,7 @@ mod dto {
     pub mod refugio_dto;
     pub mod seguimiento_dto;
     pub mod donacion_dto;
+    pub mod storage_dto;
 }
 
 use anyhow::Result;
@@ -35,7 +36,7 @@ async fn main() -> Result<()> {
     
     // Crear repositorios y servicios
     let repositories = database::create_repositories(db);
-    let app_state = database::create_services(repositories);
+    let app_state = database::create_services(repositories, config.supabase.clone());
     
     // Crear aplicación con rutas y middleware
     let app = server::create_app(app_state);

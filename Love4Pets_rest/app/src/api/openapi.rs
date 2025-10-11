@@ -95,7 +95,14 @@ use super::handlers;
         handlers::donacion::get_donacion_by_id,
         handlers::donacion::create_donacion,
         handlers::donacion::update_donacion,
-        handlers::donacion::delete_donacion
+        handlers::donacion::delete_donacion,
+        
+        // Rutas de Storage
+        handlers::storage::upload_file,
+        handlers::storage::delete_file,
+        handlers::storage::list_files,
+        handlers::storage::get_public_url,
+        handlers::storage::create_bucket
     ),
     components(
         schemas(
@@ -164,6 +171,13 @@ use super::handlers;
             dto::donacion_dto::CreateDonacionDto,
             dto::donacion_dto::UpdateDonacionDto,
             
+            // Schemas de Storage
+            dto::storage_dto::FileUploadResponse,
+            dto::storage_dto::FileMetadata,
+            dto::storage_dto::FileListResponse,
+            dto::storage_dto::BucketCreateRequest,
+            dto::storage_dto::ErrorResponse,
+            
             // Domain models
             domain::models::refugio::Refugio,
             domain::models::refugio::NewRefugio,
@@ -183,7 +197,8 @@ use super::handlers;
         (name = "adopciones", description = "Adoption management endpoints"),
         (name = "refugios", description = "Shelter management endpoints"),
         (name = "seguimientos", description = "Tracking management endpoints"),
-        (name = "donaciones", description = "Donation management endpoints")
+        (name = "donaciones", description = "Donation management endpoints"),
+        (name = "Storage", description = "File storage management endpoints")
     ),
     info(
         title = "Love4Pets API", 

@@ -7,6 +7,7 @@ pub mod especie;
 pub mod publicacion;
 pub mod refugio;
 pub mod seguimiento;
+pub mod storage;
 pub mod supervisor;
 pub mod tipo_campania;
 pub mod usuario;
