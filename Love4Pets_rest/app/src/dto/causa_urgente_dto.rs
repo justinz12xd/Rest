@@ -12,6 +12,7 @@ pub struct CreateCausaUrgenteDto {
     pub fecha_limite: Option<DateTime<Utc>>,
     pub id_refugio: Option<Uuid>,
     pub id_animal: Option<Uuid>,
+    pub fotos: Option<Vec<String>>,
 }
 
 #[derive(Deserialize, ToSchema)]
@@ -23,6 +24,7 @@ pub struct UpdateCausaUrgenteDto {
     pub fecha_limite: Option<DateTime<Utc>>,
     pub id_refugio: Option<Uuid>,
     pub id_animal: Option<Uuid>,
+    pub fotos: Option<Vec<String>>,
 }
 
 #[derive(Serialize, ToSchema)]
@@ -35,6 +37,7 @@ pub struct CausaUrgenteResponse {
     pub fecha_limite: Option<DateTime<Utc>>,
     pub id_refugio: Option<Uuid>,
     pub id_animal: Option<Uuid>,
+    pub fotos: Option<Vec<String>>,
 }
 // Conversiones desde DTOs a modelos de dominio
 impl From<CreateCausaUrgenteDto> for domain::models::causa_urgente::NewCausaUrgente {
@@ -46,6 +49,7 @@ impl From<CreateCausaUrgenteDto> for domain::models::causa_urgente::NewCausaUrge
             fecha_limite: dto.fecha_limite,
             id_refugio: dto.id_refugio,
             id_animal: dto.id_animal,
+            fotos: dto.fotos,
         }
     }
 }
@@ -59,6 +63,7 @@ impl From<UpdateCausaUrgenteDto> for domain::models::causa_urgente::UpdateCausaU
             fecha_limite: dto.fecha_limite,
             id_refugio: dto.id_refugio,
             id_animal: dto.id_animal,
+            fotos: dto.fotos,
         }
     }
 }
@@ -74,6 +79,7 @@ impl From<domain::models::causa_urgente::CausaUrgente> for CausaUrgenteResponse 
             fecha_limite: causa.fecha_limite,
             id_refugio: causa.id_refugio,
             id_animal: causa.id_animal,
+            fotos: causa.fotos,
         }
     }
 }

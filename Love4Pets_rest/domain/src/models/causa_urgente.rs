@@ -13,6 +13,7 @@ pub struct CausaUrgente {
     pub fecha_limite: Option<DateTime<Utc>>,
     pub id_refugio: Option<Uuid>,
     pub id_animal: Option<Uuid>,
+    pub fotos: Option<Vec<String>>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]
@@ -25,6 +26,7 @@ pub struct CausaUrgenteResponse {
     pub fecha_limite: Option<DateTime<Utc>>,
     pub id_refugio: Uuid,
     pub id_animal: Uuid,
+    pub fotos: Option<Vec<String>>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]
@@ -36,6 +38,7 @@ pub struct NewCausaUrgente {
     pub fecha_limite: Option<DateTime<Utc>>,
     pub id_refugio: Option<Uuid>,
     pub id_animal: Option<Uuid>,
+    pub fotos: Option<Vec<String>>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]
@@ -47,4 +50,5 @@ pub struct UpdateCausaUrgente {
     pub fecha_limite: Option<DateTime<Utc>>,
     pub id_refugio: Option<Uuid>,
     pub id_animal: Option<Uuid>,
+    pub fotos: Option<Vec<String>>,
 }

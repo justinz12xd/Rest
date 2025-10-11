@@ -19,6 +19,11 @@ impl SeaOrmCausaUrgenteRepository {
 
     fn from_model(m: causa_urgente_entity::Model) -> CausaUrgente {
         // Convert DB model -> domain model
+        // Parse fotos from JSON string to Vec<String>
+        let fotos = m.fotos.and_then(|f| {
+            serde_json::from_str::<Vec<String>>(&f).ok()
+        });
+        
         CausaUrgente {
             id_causa_urgente: m.id_causa_urgente,
             titulo: m.titulo.unwrap_or_default(),
@@ -27,6 +32,7 @@ impl SeaOrmCausaUrgenteRepository {
             fecha_limite: m.fecha_limite.map(|dt| dt.into()),
             id_refugio: m.id_refugio,
             id_animal: m.id_animal,
+            fotos,
         }
     }
 }
@@ -58,6 +64,11 @@ impl CausaUrgenteRepository for SeaOrmCausaUrgenteRepository {
             Decimal::from_str("0.0").unwrap()
         };
         
+        // Convert Vec<String> to JSON string for database
+        let fotos_json = new_causa_urgente.fotos.map(|f| {
+            serde_json::to_string(&f).unwrap_or_else(|_| "[]".to_string())
+        });
+        
         let active_model = causa_urgente_entity::ActiveModel {
             id_causa_urgente: Set(Uuid::new_v4()),
             titulo: Set(Some(new_causa_urgente.titulo)),
@@ -66,6 +77,7 @@ impl CausaUrgenteRepository for SeaOrmCausaUrgenteRepository {
             fecha_limite: Set(new_causa_urgente.fecha_limite.map(|dt| dt.into())),
             id_refugio: Set(new_causa_urgente.id_refugio),
             id_animal: Set(new_causa_urgente.id_animal),
+            fotos: Set(fotos_json),
         };
         
         let res = active_model
@@ -101,6 +113,10 @@ impl CausaUrgenteRepository for SeaOrmCausaUrgenteRepository {
         }
         if let Some(id_animal) = update.id_animal {
             model.id_animal = Some(id_animal);
+        }
+        if let Some(fotos) = update.fotos {
+            // Convert Vec<String> to JSON string for database
+            model.fotos = Some(serde_json::to_string(&fotos).unwrap_or_else(|_| "[]".to_string()));
         }
 
         let active_model = model.into_active_model();
