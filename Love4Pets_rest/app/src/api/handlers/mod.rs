@@ -1,0 +1,13 @@
+pub mod adopcion;
+pub mod animal;
+pub mod campania;
+pub mod causa_urgente;
+pub mod donacion;
+pub mod especie;
+pub mod publicacion;
+pub mod refugio;
+pub mod seguimiento;
+pub mod supervisor;
+pub mod tipo_campania;
+pub mod usuario;
+pub mod voluntario;

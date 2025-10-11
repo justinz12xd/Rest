@@ -1,0 +1,116 @@
+use std::sync::Arc;
+use sea_orm::{Database, DatabaseConnection};
+use anyhow::Result;
+
+use adapter::repositories::{
+    animal_repo_seaorm::SeaOrmAnimalRepository,
+    especie_repo_seaorm::SeaOrmEspecieRepository,
+    supervisor_repo_seaorm::SeaOrmSupervisorRepository,
+    compania_repo_seaorm::SeaOrmCampaniaRepository,
+    causa_urgente_repo_seaorm::SeaOrmCausaUrgenteRepository,
+    usuario_repo_seaorm::SeaOrmUsuarioRepository,
+    tipo_campania_seaorm::SeaOrmTipoCampaniaRepository,
+    voluntario_repo_seaorm::SeaOrmVoluntarioRepository,
+    publicacion_repo_seaorm::SeaOrmPublicacionRepository,
+    adopcion_repo_seaorm::SeaOrmAdopcionRepository,
+    refugio_repo_seaorm::SeaOrmRefugioRepository,
+    seguimiento_repo_seaorm::SeaOrmSeguimientoRepository,
+    donacion_repo_seaorm::SeaOrmDonacionRepository,
+};
+
+use application::services::{
+    animal_service::AnimalService,
+    especie_service::EspecieService,
+    supervisor_service::SupervisorService,
+    campania_service::CampaniaService,
+    causa_urgente_service::CausaUrgenteService,
+    usuario_service::UsuarioService,
+    tipo_campania_service::TipoCampaniaService,
+    voluntario_service::VoluntarioService,
+    publicacion_service::PublicacionService,
+    adopcion_service::AdopcionService,
+    refugio_service::RefugioService,
+    seguimiento_service::SeguimientoService,
+    donacion_service::DonacionService,
+};
+
+use application::ports::{
+    animal_repository::AnimalRepository,
+    especie_repository::EspecieRepository,
+    supervisor_repository::SupervisorRepository,
+    campania_repository::CampaniaRepository,
+    causa_urgente_repository::CausaUrgenteRepository,
+    usuario_repository::UsuarioRepository,
+    tipo_campania_repository::TipoCampaniaRepository,
+    voluntario_repository::VoluntarioRepository,
+    publicacion_repository::PublicacionRepository,
+    adopcion_repository::AdopcionRepository,
+    refugio_repository::RefugioRepository,
+    seguimiento_repository::SeguimientoRepository,
+    donacion_repository::DonacionRepository,
+};
+
+use crate::state::AppState;
+
+/// Conecta a la base de datos
+pub async fn connect_database(database_url: &str) -> Result<DatabaseConnection> {
+    let db = Database::connect(database_url).await?;
+    Ok(db)
+}
+
+/// Crea todos los repositorios a partir de una conexión de base de datos
+pub fn create_repositories(db: DatabaseConnection) -> RepositoryContainer {
+    RepositoryContainer {
+        animal: Arc::new(SeaOrmAnimalRepository::new(db.clone())),
+        especie: Arc::new(SeaOrmEspecieRepository::new(db.clone())),
+        supervisor: Arc::new(SeaOrmSupervisorRepository::new(db.clone())),
+        campania: Arc::new(SeaOrmCampaniaRepository::new(db.clone())),
+        causa_urgente: Arc::new(SeaOrmCausaUrgenteRepository::new(db.clone())),
+        usuario: Arc::new(SeaOrmUsuarioRepository::new(db.clone())),
+        tipo_campania: Arc::new(SeaOrmTipoCampaniaRepository::new(db.clone())),
+        voluntario: Arc::new(SeaOrmVoluntarioRepository::new(db.clone())),
+        publicacion: Arc::new(SeaOrmPublicacionRepository::new(db.clone())),
+        adopcion: Arc::new(SeaOrmAdopcionRepository::new(db.clone())),
+        refugio: Arc::new(SeaOrmRefugioRepository::new(db.clone())),
+        seguimiento: Arc::new(SeaOrmSeguimientoRepository::new(db.clone())),
+        donacion: Arc::new(SeaOrmDonacionRepository::new(db)),
+    }
+}
+
+/// Contenedor de repositorios
+pub struct RepositoryContainer {
+    pub animal: Arc<dyn AnimalRepository>,
+    pub especie: Arc<dyn EspecieRepository>,
+    pub supervisor: Arc<dyn SupervisorRepository>,
+    pub campania: Arc<dyn CampaniaRepository>,
+    pub causa_urgente: Arc<dyn CausaUrgenteRepository>,
+    pub usuario: Arc<dyn UsuarioRepository>,
+    pub tipo_campania: Arc<dyn TipoCampaniaRepository>,
+    pub voluntario: Arc<dyn VoluntarioRepository>,
+    pub publicacion: Arc<dyn PublicacionRepository>,
+    pub adopcion: Arc<dyn AdopcionRepository>,
+    pub refugio: Arc<dyn RefugioRepository>,
+    pub seguimiento: Arc<dyn SeguimientoRepository>,
+    pub donacion: Arc<dyn DonacionRepository>,
+}
+
+/// Crea todos los servicios a partir de los repositorios
+pub fn create_services(repos: RepositoryContainer) -> Arc<AppState> {
+    let app_state = AppState {
+        animal_service: Arc::new(AnimalService::new(repos.animal)),
+        especie_service: Arc::new(EspecieService::new(repos.especie)),
+        supervisor_service: Arc::new(SupervisorService::new(repos.supervisor)),
+        campania_service: Arc::new(CampaniaService::new(repos.campania)),
+        causa_urgente_service: Arc::new(CausaUrgenteService::new(repos.causa_urgente)),
+        usuario_service: Arc::new(UsuarioService::new(repos.usuario)),
+        tipo_campania_service: Arc::new(TipoCampaniaService::new(repos.tipo_campania)),
+        voluntario_service: Arc::new(VoluntarioService::new(repos.voluntario)),
+        publicacion_service: Arc::new(PublicacionService::new(repos.publicacion)),
+        adopcion_service: Arc::new(AdopcionService::new(repos.adopcion)),
+        refugio_service: Arc::new(RefugioService::new(repos.refugio)),
+        seguimiento_service: Arc::new(SeguimientoService::new(repos.seguimiento)),
+        donacion_service: Arc::new(DonacionService::new(repos.donacion)),
+    };
+    
+    Arc::new(app_state)
+}
