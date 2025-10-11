@@ -15,6 +15,7 @@ use adapter::repositories::publicacion_repo_seaorm::SeaOrmPublicacionRepository;
 use adapter::repositories::adopcion_repo_seaorm::SeaOrmAdopcionRepository;
 use adapter::repositories::refugio_repo_seaorm::SeaOrmRefugioRepository;
 use adapter::repositories::seguimiento_repo_seaorm::SeaOrmSeguimientoRepository;
+use adapter::repositories::donacion_repo_seaorm::SeaOrmDonacionRepository;
 use application::services::animal_service::AnimalService;
 use application::services::especie_service::EspecieService;
 use application::services::supervisor_service::SupervisorService;
@@ -27,6 +28,7 @@ use application::services::publicacion_service::PublicacionService;
 use application::services::adopcion_service::AdopcionService;
 use application::services::refugio_service::RefugioService;
 use application::services::seguimiento_service::SeguimientoService;
+use application::services::donacion_service::DonacionService;
 
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
@@ -45,6 +47,7 @@ mod dto {
     pub mod adopcion_dto;
     pub mod refugio_dto;
     pub mod seguimiento_dto;
+    pub mod donacion_dto;
 
 }
 mod routes {
@@ -60,6 +63,7 @@ mod routes {
     pub mod adopcion;
     pub mod refugio;
     pub mod seguimiento;
+    pub mod donacion;
 }
 
 use crate::state::AppState;
@@ -126,7 +130,12 @@ use crate::state::AppState;
         routes::seguimiento::get_seguimiento_by_id,
         routes::seguimiento::create_seguimiento,
         routes::seguimiento::update_seguimiento,
-        routes::seguimiento::delete_seguimiento
+        routes::seguimiento::delete_seguimiento,
+        routes::donacion::get_donaciones,
+        routes::donacion::get_donacion_by_id,
+        routes::donacion::create_donacion,
+        routes::donacion::update_donacion,
+        routes::donacion::delete_donacion
     ),
     components(
         schemas(
@@ -166,13 +175,16 @@ use crate::state::AppState;
             dto::seguimiento_dto::SeguimientoResponse,
             dto::seguimiento_dto::CreateSeguimientoDto,
             dto::seguimiento_dto::UpdateSeguimientoDto,
+            dto::donacion_dto::DonacionResponse,
+            dto::donacion_dto::CreateDonacionDto,
+            dto::donacion_dto::UpdateDonacionDto,
             domain::models::refugio::Refugio,
             domain::models::refugio::NewRefugio,
             domain::models::refugio::UpdateRefugio,
         )
     ),
     tags(
-        (name = "animals", description = "Animal management endpoints"),
+        (name = "animales", description = "Animal management endpoints"),
         (name = "especies", description = "Species management endpoints"),
         (name = "supervisores", description = "Supervisor management endpoints"),
         (name = "campanias", description = "Campaign management endpoints"),
@@ -183,7 +195,8 @@ use crate::state::AppState;
         (name = "publicaciones", description = "Publication management endpoints"),
         (name = "adopciones", description = "Adoption management endpoints"),
         (name = "refugios", description = "Shelter management endpoints"),
-        (name = "seguimientos", description = "Tracking management endpoints")
+        (name = "seguimientos", description = "Tracking management endpoints"),
+        (name = "donaciones", description = "Donation management endpoints")
     ),
     info(
         title = "Love4Pets API", 
@@ -213,6 +226,7 @@ async fn main() -> anyhow::Result<()> {
     let publicacion_repo = SeaOrmPublicacionRepository::new(db.clone());
     let adopcion_repo = SeaOrmAdopcionRepository::new(db.clone());
     let seguimiento_repo = SeaOrmSeguimientoRepository::new(db.clone());
+    let donacion_repo = SeaOrmDonacionRepository::new(db.clone());
     // coerciona a trait object
     let animal_repo_arc: Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
     let especie_repo_arc: Arc<dyn application::ports::especie_repository::EspecieRepository> = Arc::new(especie_repo);
@@ -226,6 +240,7 @@ async fn main() -> anyhow::Result<()> {
     let adopcion_repo_arc: Arc<dyn application::ports::adopcion_repository::AdopcionRepository> = Arc::new(adopcion_repo);
     let refugio_repo_arc: Arc<dyn application::ports::refugio_repository::RefugioRepository> = Arc::new(SeaOrmRefugioRepository::new(db.clone()));
     let seguimiento_repo_arc: Arc<dyn application::ports::seguimiento_repository::SeguimientoRepository> = Arc::new(seguimiento_repo);
+    let donacion_repo_arc: Arc<dyn application::ports::donacion_repository::DonacionRepository> = Arc::new(donacion_repo);
 
     // crea los services (usecases)
     let animal_service = AnimalService::new(animal_repo_arc.clone());
@@ -240,6 +255,7 @@ async fn main() -> anyhow::Result<()> {
     let adopcion_service = AdopcionService::new(adopcion_repo_arc.clone());
     let refugio_service = RefugioService::new(refugio_repo_arc.clone());
     let seguimiento_service = SeguimientoService::new(seguimiento_repo_arc.clone());
+    let donacion_service = DonacionService::new(donacion_repo_arc.clone());
     
     let app_state = AppState {
         animal_service: Arc::new(animal_service),
@@ -254,6 +270,7 @@ async fn main() -> anyhow::Result<()> {
         adopcion_service: Arc::new(adopcion_service),
         refugio_service: Arc::new(refugio_service),
         seguimiento_service: Arc::new(seguimiento_service),
+        donacion_service: Arc::new(donacion_service),
     };
     let shared = Arc::new(app_state);
 
@@ -330,6 +347,12 @@ async fn main() -> anyhow::Result<()> {
             get(routes::seguimiento::get_seguimiento_by_id)
             .put(routes::seguimiento::update_seguimiento)
             .delete(routes::seguimiento::delete_seguimiento)
+        )
+        .route("/donaciones", get(routes::donacion::get_donaciones).post(routes::donacion::create_donacion))
+        .route("/donaciones/{id}",
+            get(routes::donacion::get_donacion_by_id)
+            .put(routes::donacion::update_donacion)
+            .delete(routes::donacion::delete_donacion)
         )
         .merge(SwaggerUi::new("/swagger-ui").url("/api-doc/openapi.json", ApiDoc::openapi()))
         .with_state(shared)

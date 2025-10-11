@@ -11,7 +11,8 @@ use domain::models::animal::{NewAnimal, UpdateAnimal};
     path = "/animals",
     responses(
         (status = 200, description = "List of animals successfully retrieved", body = Vec<AnimalResponse>)
-    )
+    ),
+    tag = "animales"
 )]
 pub async fn get_animals(
     State(state): State<Arc<AppState>>
@@ -45,7 +46,8 @@ pub async fn get_animals(
     responses(
         (status = 200, description = "Animal found successfully", body = AnimalResponse),
         (status = 404, description = "Animal not found")
-    )
+    ),
+    tag = "animales"
 )]
 pub async fn get_animal_by_id(
     State(state): State<Arc<AppState>>,
@@ -79,7 +81,8 @@ pub async fn get_animal_by_id(
     responses(
         (status = 201, description = "Animal created successfully", body = AnimalResponse),
         (status = 400, description = "Invalid input")
-    )
+    ),
+    tag = "animales"
 )]
 pub async fn create_animal(
     State(state): State<Arc<AppState>>,
@@ -125,7 +128,8 @@ pub async fn create_animal(
         (status = 200, description = "Animal updated successfully", body = AnimalResponse),
         (status = 404, description = "Animal not found"),
         (status = 400, description = "Invalid input")
-    )
+    ),
+    tag = "animales"
 )]
 pub async fn update_animal(
     State(state): State<Arc<AppState>>,
@@ -170,7 +174,8 @@ pub async fn update_animal(
     responses(
         (status = 204, description = "Animal deleted successfully"),
         (status = 404, description = "Animal not found")
-    )
+    ),
+    tag = "animales"
 )]
 pub async fn delete_animal(
     State(state): State<Arc<AppState>>,

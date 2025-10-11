@@ -11,7 +11,8 @@ use domain::models::campania::{NewCampania, UpdateCampania};
     path = "/campanias",
     responses(
         (status = 200, description = "List of campanias successfully retrieved", body = Vec<CampaniaResponse>)
-    )
+    ),
+    tag = "campanias"
 )]
 pub async fn get_campanias(
     State(state): State<Arc<AppState>>
@@ -44,7 +45,8 @@ pub async fn get_campanias(
     responses(
         (status = 200, description = "Campania found successfully", body = CampaniaResponse),
         (status = 404, description = "Campania not found")
-    )
+    ),
+    tag = "campanias"
 )]
 pub async fn get_campania_by_id(
     State(state): State<Arc<AppState>>,
@@ -77,7 +79,8 @@ pub async fn get_campania_by_id(
     responses(
         (status = 201, description = "Campania created successfully", body = CampaniaResponse),
         (status = 400, description = "Invalid input")
-    )
+    ),
+    tag = "campanias"
 )]
 pub async fn create_campania(
     State(state): State<Arc<AppState>>,
@@ -122,7 +125,8 @@ pub async fn create_campania(
         (status = 200, description = "Campania updated successfully", body = CampaniaResponse),
         (status = 404, description = "Campania not found"),
         (status = 400, description = "Invalid input")
-    )
+    ),
+    tag = "campanias"
 )]
 pub async fn update_campania(
     State(state): State<Arc<AppState>>,
@@ -166,7 +170,8 @@ pub async fn update_campania(
     responses(
         (status = 204, description = "Campania deleted successfully"),
         (status = 404, description = "Campania not found")
-    )
+    ),
+    tag = "campanias"
 )]
 pub async fn delete_campania(
     State(state): State<Arc<AppState>>,

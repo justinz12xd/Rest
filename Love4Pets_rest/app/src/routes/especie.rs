@@ -15,7 +15,8 @@ use domain::models::especie::{NewEspecie, UpdateEspecie};
     path = "/especies",
     responses(
         (status = 200, description = "List of especies successfully retrieved", body = Vec<EspecieResponse>)
-    )
+    ),
+    tag = "especies"
 )]
 
 pub async fn get_especies(
@@ -42,7 +43,8 @@ pub async fn get_especies(
     responses(
         (status = 200, description = "Especie found successfully", body = EspecieResponse),
         (status = 404, description = "Especie not found")
-    )
+    ),
+    tag = "especies"
 )]
 pub async fn get_especie_by_id(
     State(state): State<Arc<AppState>>,
@@ -67,7 +69,8 @@ pub async fn get_especie_by_id(
     responses(
         (status = 201, description = "Especie created successfully", body = EspecieResponse),
         (status = 500, description = "Internal server error")
-    )
+    ),
+    tag = "especies"
 )]
 
 pub async fn create_especie(
@@ -100,7 +103,8 @@ pub async fn create_especie(
         (status = 200, description = "Especie updated successfully", body = EspecieResponse),
         (status = 404, description = "Especie not found"),
         (status = 500, description = "Internal server error")
-    )
+    ),
+    tag = "especies"
 )]
 pub async fn update_especie(
     State(state): State<Arc<AppState>>,
@@ -133,7 +137,8 @@ pub async fn update_especie(
         (status = 204, description = "Especie deleted successfully"),
         (status = 404, description = "Especie not found"),
         (status = 500, description = "Internal server error")
-    )
+    ),
+    tag = "especies"
 )]
 pub async fn delete_especie(
     State(state): State<Arc<AppState>>,

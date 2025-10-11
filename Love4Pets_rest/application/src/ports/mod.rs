@@ -10,3 +10,4 @@ pub mod publicacion_repository;
 pub mod adopcion_repository;
 pub mod refugio_repository;
 pub mod seguimiento_repository;
+pub mod donacion_repository;

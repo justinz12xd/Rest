@@ -10,7 +10,8 @@ use domain::models::usuario::{ NewUsuario, UpdateUsuario};
     path = "/usuarios",
     responses(
         (status = 200, description = "List of usuarios successfully retrieved", body = Vec<UsuarioResponse>)
-    )
+    ),
+    tag = "usuarios"
 )]
 pub async fn get_usuarios(
     State(state): State<Arc<AppState>>
@@ -40,7 +41,8 @@ pub async fn get_usuarios(
     responses(
         (status = 200, description = "Usuario found successfully", body = UsuarioResponse),
         (status = 404, description = "Usuario not found")
-    )
+    ),
+    tag = "usuarios"
 )]
 pub async fn get_usuario_by_id(
     State(state): State<Arc<AppState>>,
@@ -69,7 +71,8 @@ pub async fn get_usuario_by_id(
     responses(
         (status = 201, description = "Usuario created successfully", body = UsuarioResponse),
         (status = 400, description = "Invalid input")
-    )
+    ),
+    tag = "usuarios"
 )]
 pub async fn create_usuario(
     State(state): State<Arc<AppState>>,
@@ -110,7 +113,8 @@ pub async fn create_usuario(
         (status = 200, description = "Usuario updated successfully", body = UsuarioResponse),
         (status = 400, description = "Invalid input"),
         (status = 404, description = "Usuario not found")
-    )
+    ),
+    tag = "usuarios"
 )]
 pub async fn update_usuario(
     State(state): State<Arc<AppState>>,
@@ -151,7 +155,8 @@ pub async fn update_usuario(
     responses(
         (status = 204, description = "Usuario deleted successfully"),
         (status = 404, description = "Usuario not found")
-    )
+    ),
+    tag = "usuarios"
 )]
 pub async fn delete_usuario(
     State(state): State<Arc<AppState>>,

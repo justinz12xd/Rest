@@ -12,7 +12,8 @@ use domain::models::adopcion::{NewAdopcion, UpdateAdopcion};
     path = "/adopciones",
     responses(
         (status = 200, description = "List of adopciones successfully retrieved", body = Vec<AdopcionResponse>)
-    )
+    ),
+    tag = "adopciones"
 )]
 pub async fn list_adopciones(
     State(state): State<Arc<AppState>>
@@ -41,7 +42,8 @@ pub async fn list_adopciones(
     ),
     params(
         ("id" = Uuid, Path, description = "Adopcion database id")
-    )
+    ),
+    tag = "adopciones"
 )]
 pub async fn get_adopcion_by_id(
     State(state): State<Arc<AppState>>,
@@ -68,7 +70,8 @@ pub async fn get_adopcion_by_id(
     request_body = CreateAdopcionDto,
     responses(
         (status = 201, description = "Adopcion created successfully", body = AdopcionResponse)
-    )
+    ),
+    tag = "adopciones"
 )]
 pub async fn create_adopcion(
     State(state): State<Arc<AppState>>,
@@ -116,7 +119,8 @@ pub async fn create_adopcion(
     ),
     params(
         ("id" = Uuid, Path, description = "Adopcion database id")
-    )
+    ),
+    tag = "adopciones"
 )]
 pub async fn update_adopcion(
     State(state): State<Arc<AppState>>,
@@ -164,7 +168,8 @@ pub async fn update_adopcion(
     ),
     params(
         ("id" = Uuid, Path, description = "Adopcion database id")
-    )
+    ),
+    tag = "adopciones"
 )]
 pub async fn delete_adopcion(
     State(state): State<Arc<AppState>>,
