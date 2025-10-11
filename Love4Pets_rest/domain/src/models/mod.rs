@@ -9,6 +9,7 @@ pub mod voluntario;
 pub mod publicacion;
 pub mod adopcion;
 pub mod refugio;
+pub mod seguimiento;
 
 pub use animal::{Animal, NewAnimal, UpdateAnimal}; 
 pub use campania::{Campania, NewCampania, UpdateCampania};  
@@ -20,3 +21,4 @@ pub use publicacion::{Publicacion, NewPublicacion, UpdatePublicacion};
 pub use voluntario::{Voluntario, NewVoluntario, UpdateVoluntario};
 pub use adopcion::{Adopcion, NewAdopcion, UpdateAdopcion};
 pub use refugio::{Refugio, NewRefugio, UpdateRefugio};
+pub use seguimiento::{Seguimiento, NewSeguimiento, UpdateSeguimiento};

@@ -14,6 +14,7 @@ use adapter::repositories::voluntario_repo_seaorm::SeaOrmVoluntarioRepository;
 use adapter::repositories::publicacion_repo_seaorm::SeaOrmPublicacionRepository;
 use adapter::repositories::adopcion_repo_seaorm::SeaOrmAdopcionRepository;
 use adapter::repositories::refugio_repo_seaorm::SeaOrmRefugioRepository;
+use adapter::repositories::seguimiento_repo_seaorm::SeaOrmSeguimientoRepository;
 use application::services::animal_service::AnimalService;
 use application::services::especie_service::EspecieService;
 use application::services::supervisor_service::SupervisorService;
@@ -25,6 +26,7 @@ use application::services::voluntario_service::VoluntarioService;
 use application::services::publicacion_service::PublicacionService;
 use application::services::adopcion_service::AdopcionService;
 use application::services::refugio_service::RefugioService;
+use application::services::seguimiento_service::SeguimientoService;
 
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
@@ -42,6 +44,7 @@ mod dto {
     pub mod publicacion_dto;
     pub mod adopcion_dto;
     pub mod refugio_dto;
+    pub mod seguimiento_dto;
 
 }
 mod routes {
@@ -56,6 +59,7 @@ mod routes {
     pub mod publicacion;
     pub mod adopcion;
     pub mod refugio;
+    pub mod seguimiento;
 }
 
 use crate::state::AppState;
@@ -117,7 +121,12 @@ use crate::state::AppState;
         routes::refugio::get_refugio_by_id,
         routes::refugio::create_refugio,
         routes::refugio::update_refugio,
-        routes::refugio::delete_refugio
+        routes::refugio::delete_refugio,
+        routes::seguimiento::get_seguimientos,
+        routes::seguimiento::get_seguimiento_by_id,
+        routes::seguimiento::create_seguimiento,
+        routes::seguimiento::update_seguimiento,
+        routes::seguimiento::delete_seguimiento
     ),
     components(
         schemas(
@@ -154,6 +163,9 @@ use crate::state::AppState;
             dto::refugio_dto::RefugioResponse,
             dto::refugio_dto::CreateRefugioDto,
             dto::refugio_dto::UpdateRefugioDto,
+            dto::seguimiento_dto::SeguimientoResponse,
+            dto::seguimiento_dto::CreateSeguimientoDto,
+            dto::seguimiento_dto::UpdateSeguimientoDto,
             domain::models::refugio::Refugio,
             domain::models::refugio::NewRefugio,
             domain::models::refugio::UpdateRefugio,
@@ -170,7 +182,8 @@ use crate::state::AppState;
         (name = "voluntarios", description = "Volunteer management endpoints"),
         (name = "publicaciones", description = "Publication management endpoints"),
         (name = "adopciones", description = "Adoption management endpoints"),
-        (name = "refugios", description = "Shelter management endpoints")
+        (name = "refugios", description = "Shelter management endpoints"),
+        (name = "seguimientos", description = "Tracking management endpoints")
     ),
     info(
         title = "Love4Pets API", 
@@ -199,6 +212,7 @@ async fn main() -> anyhow::Result<()> {
     let voluntario_repo = SeaOrmVoluntarioRepository::new(db.clone());
     let publicacion_repo = SeaOrmPublicacionRepository::new(db.clone());
     let adopcion_repo = SeaOrmAdopcionRepository::new(db.clone());
+    let seguimiento_repo = SeaOrmSeguimientoRepository::new(db.clone());
     // coerciona a trait object
     let animal_repo_arc: Arc<dyn application::ports::animal_repository::AnimalRepository> = Arc::new(animal_repo);
     let especie_repo_arc: Arc<dyn application::ports::especie_repository::EspecieRepository> = Arc::new(especie_repo);
@@ -211,6 +225,7 @@ async fn main() -> anyhow::Result<()> {
     let publicacion_repo_arc: Arc<dyn application::ports::publicacion_repository::PublicacionRepository> = Arc::new(publicacion_repo);
     let adopcion_repo_arc: Arc<dyn application::ports::adopcion_repository::AdopcionRepository> = Arc::new(adopcion_repo);
     let refugio_repo_arc: Arc<dyn application::ports::refugio_repository::RefugioRepository> = Arc::new(SeaOrmRefugioRepository::new(db.clone()));
+    let seguimiento_repo_arc: Arc<dyn application::ports::seguimiento_repository::SeguimientoRepository> = Arc::new(seguimiento_repo);
 
     // crea los services (usecases)
     let animal_service = AnimalService::new(animal_repo_arc.clone());
@@ -224,6 +239,7 @@ async fn main() -> anyhow::Result<()> {
     let publicacion_service = PublicacionService::new(publicacion_repo_arc.clone());
     let adopcion_service = AdopcionService::new(adopcion_repo_arc.clone());
     let refugio_service = RefugioService::new(refugio_repo_arc.clone());
+    let seguimiento_service = SeguimientoService::new(seguimiento_repo_arc.clone());
     
     let app_state = AppState {
         animal_service: Arc::new(animal_service),
@@ -237,6 +253,7 @@ async fn main() -> anyhow::Result<()> {
         publicacion_service: Arc::new(publicacion_service),
         adopcion_service: Arc::new(adopcion_service),
         refugio_service: Arc::new(refugio_service),
+        seguimiento_service: Arc::new(seguimiento_service),
     };
     let shared = Arc::new(app_state);
 
@@ -307,6 +324,12 @@ async fn main() -> anyhow::Result<()> {
             get(routes::refugio::get_refugio_by_id)
             .put(routes::refugio::update_refugio)
             .delete(routes::refugio::delete_refugio)
+        )
+        .route("/seguimientos", get(routes::seguimiento::get_seguimientos).post(routes::seguimiento::create_seguimiento))
+        .route("/seguimientos/{id}",
+            get(routes::seguimiento::get_seguimiento_by_id)
+            .put(routes::seguimiento::update_seguimiento)
+            .delete(routes::seguimiento::delete_seguimiento)
         )
         .merge(SwaggerUi::new("/swagger-ui").url("/api-doc/openapi.json", ApiDoc::openapi()))
         .with_state(shared)
