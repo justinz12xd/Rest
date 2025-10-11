@@ -1,4 +1,4 @@
-use axum::{Router, routing::get};
+use axum::{Router, routing::get, http::Method};
 use dotenvy::dotenv;
 use sea_orm::Database;
 use std::sync::Arc;
@@ -333,7 +333,13 @@ async fn main() -> anyhow::Result<()> {
         )
         .merge(SwaggerUi::new("/swagger-ui").url("/api-doc/openapi.json", ApiDoc::openapi()))
         .with_state(shared)
-        .layer(CorsLayer::new().allow_origin(Any));
+        .layer(
+            CorsLayer::new()
+                .allow_origin(Any)
+                .allow_methods([Method::GET, Method::POST, Method::PUT, Method::DELETE, Method::OPTIONS])
+                .allow_headers(Any)
+                .allow_credentials(false)
+        );
 
 
     println!("Server running at http://localhost:8080");
