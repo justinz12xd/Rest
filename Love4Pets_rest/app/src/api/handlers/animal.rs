@@ -88,16 +88,25 @@ pub async fn create_animal(
     State(state): State<Arc<AppState>>,
     Json(payload): Json<CreateAnimalDto>
 ) -> Result<(StatusCode, Json<AnimalResponse>), (StatusCode, String)> {
+    // Debug logging to see what data we're receiving
+    println!("🐕 Creating animal with payload:");
+    println!("  - nombre: {}", payload.nombre);
+    println!("  - fotos: {:?}", payload.fotos);
+    println!("  - id_especie: {:?}", payload.id_especie);
+    println!("  - estado: {:?}", payload.estado);
+    
     let new_animal = NewAnimal {
         nombre: payload.nombre,
         id_especie: payload.id_especie,
         edad: payload.edad,
         estado: payload.estado,
         descripcion: payload.descripcion,
-        fotos: payload.fotos,
+        fotos: payload.fotos.clone(),
         estado_adopcion: payload.estado_adopcion,
         id_refugio: payload.id_refugio,
     };
+    
+    println!("🐕 NewAnimal struct fotos: {:?}", new_animal.fotos);
     
     let created = state.animal_service.create(new_animal).await
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
