@@ -13,6 +13,12 @@ pub struct Model {
     pub fecha: Option<DateTimeWithTimeZone>,
     pub id_usuario: Option<Uuid>,
     pub id_causa_urgente: Option<Uuid>,
+    pub metodo_pago: Option<String>,
+    pub estado_pago: Option<String>,
+    pub stripe_payment_intent_id: Option<String>,
+    pub stripe_charge_id: Option<String>,
+    pub fecha_pago_completado: Option<String>,
+    pub error_pago: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
