@@ -6,6 +6,7 @@ pub use super::campania::Entity as Campania;
 pub use super::causa_urgente::Entity as CausaUrgente;
 pub use super::donacion::Entity as Donacion;
 pub use super::especie::Entity as Especie;
+pub use super::pago::Entity as Pago;
 pub use super::publicacion::Entity as Publicacion;
 pub use super::refugio::Entity as Refugio;
 pub use super::seguimiento::Entity as Seguimiento;

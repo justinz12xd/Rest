@@ -13,12 +13,7 @@ pub struct Model {
     pub fecha: Option<DateTimeWithTimeZone>,
     pub id_usuario: Option<Uuid>,
     pub id_causa_urgente: Option<Uuid>,
-    pub metodo_pago: Option<String>,
-    pub estado_pago: Option<String>,
-    pub stripe_payment_intent_id: Option<String>,
-    pub stripe_charge_id: Option<String>,
-    pub fecha_pago_completado: Option<String>,
-    pub error_pago: Option<String>,
+    pub estado_donacion: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
@@ -31,6 +26,8 @@ pub enum Relation {
         on_delete = "SetNull"
     )]
     CausaUrgente,
+    #[sea_orm(has_many = "super::pago::Entity")]
+    Pago,
     #[sea_orm(
         belongs_to = "super::usuario::Entity",
         from = "Column::IdUsuario",
@@ -44,6 +41,12 @@ pub enum Relation {
 impl Related<super::causa_urgente::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::CausaUrgente.def()
+    }
+}
+
+impl Related<super::pago::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Pago.def()
     }
 }
 

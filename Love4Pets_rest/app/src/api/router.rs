@@ -152,6 +152,16 @@ pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
             .delete(handlers::donacion::delete_donacion)
         )
         
+        // Rutas de Pagos
+        .route("/pagos", 
+            axum::routing::post(handlers::pago::create_pago)
+        )
+        .route("/pagos/{id}",
+            get(handlers::pago::get_pago_by_id)
+            .put(handlers::pago::update_pago)
+            .delete(handlers::pago::delete_pago)
+        )
+        
         // Rutas de Storage
         .route("/storage/upload",
             axum::routing::post(handlers::storage::upload_file)

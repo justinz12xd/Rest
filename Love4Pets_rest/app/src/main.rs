@@ -16,6 +16,7 @@ mod dto {
     pub mod refugio_dto;
     pub mod seguimiento_dto;
     pub mod donacion_dto;
+    pub mod pago_dto;
     pub mod storage_dto;
 }
 

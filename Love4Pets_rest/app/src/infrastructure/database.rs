@@ -16,6 +16,7 @@ use adapter::repositories::{
     refugio_repo_seaorm::SeaOrmRefugioRepository,
     seguimiento_repo_seaorm::SeaOrmSeguimientoRepository,
     donacion_repo_seaorm::SeaOrmDonacionRepository,
+    pago_repo_seaorm::SeaOrmPagoRepository,
 };
 
 use application::services::{
@@ -32,6 +33,7 @@ use application::services::{
     refugio_service::RefugioService,
     seguimiento_service::SeguimientoService,
     donacion_service::DonacionService,
+    pago_service::PagoService,
 };
 
 use crate::config::SupabaseConfig;
@@ -51,6 +53,7 @@ use application::ports::{
     refugio_repository::RefugioRepository,
     seguimiento_repository::SeguimientoRepository,
     donacion_repository::DonacionRepository,
+    pago_repository::PagoRepository,
 };
 
 use crate::state::AppState;
@@ -76,7 +79,8 @@ pub fn create_repositories(db: DatabaseConnection) -> RepositoryContainer {
         adopcion: Arc::new(SeaOrmAdopcionRepository::new(db.clone())),
         refugio: Arc::new(SeaOrmRefugioRepository::new(db.clone())),
         seguimiento: Arc::new(SeaOrmSeguimientoRepository::new(db.clone())),
-        donacion: Arc::new(SeaOrmDonacionRepository::new(db)),
+        donacion: Arc::new(SeaOrmDonacionRepository::new(db.clone())),
+        pago: Arc::new(SeaOrmPagoRepository::new(db.clone())),
     }
 }
 
@@ -95,6 +99,7 @@ pub struct RepositoryContainer {
     pub refugio: Arc<dyn RefugioRepository>,
     pub seguimiento: Arc<dyn SeguimientoRepository>,
     pub donacion: Arc<dyn DonacionRepository>,
+    pub pago: Arc<dyn PagoRepository>,
 }
 
 /// Crea todos los servicios a partir de los repositorios
@@ -115,6 +120,7 @@ pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConf
         refugio_service: Arc::new(RefugioService::new(repos.refugio)),
         seguimiento_service: Arc::new(SeguimientoService::new(repos.seguimiento)),
         donacion_service: Arc::new(DonacionService::new(repos.donacion)),
+        pago_service: Arc::new(PagoService::new(repos.pago)),
         storage_service: Arc::new(storage_service),
     };
     

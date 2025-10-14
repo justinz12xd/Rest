@@ -12,3 +12,4 @@ pub mod refugio_service;
 pub mod seguimiento_service;
 pub mod donacion_service;
 pub mod subir_foto;
+pub mod pago_service;

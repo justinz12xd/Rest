@@ -4,7 +4,7 @@ use uuid::Uuid;
 use chrono::DateTime;
 use crate::state::AppState;
 use crate::dto::donacion_dto::{CreateDonacionDto, UpdateDonacionDto, DonacionResponse};
-use domain::models::donacion::{NewDonacion, UpdateDonacion, MetodoPago};
+use domain::models::donacion::{NewDonacion, UpdateDonacion};
 
 // Helper function to convert Donacion to DonacionResponse
 fn to_response(d: domain::models::donacion::Donacion) -> DonacionResponse {
@@ -14,12 +14,7 @@ fn to_response(d: domain::models::donacion::Donacion) -> DonacionResponse {
         fecha: d.fecha.map(|dt| dt.to_rfc3339()),
         id_usuario: d.id_usuario,
         id_causa_urgente: d.id_causa_urgente,
-        metodo_pago: format!("{:?}", d.metodo_pago),
-        estado_pago: format!("{:?}", d.estado_pago),
-        stripe_payment_intent_id: d.stripe_payment_intent_id,
-        stripe_charge_id: d.stripe_charge_id,
-        fecha_pago_completado: d.fecha_pago_completado.map(|dt| dt.to_rfc3339()),
-        error_pago: d.error_pago,
+        estado_donacion: d.estado_donacion,
     }
 }
 
@@ -89,15 +84,11 @@ pub async fn create_donacion(
         None
     };
 
-    let metodo_pago = payload.metodo_pago
-        .and_then(|s| if s == "Stripe" { Some(MetodoPago::Stripe) } else { None });
-
     let new_donacion = NewDonacion {
         monto: payload.monto,
         fecha,
         id_usuario: payload.id_usuario,
         id_causa_urgente: payload.id_causa_urgente,
-        metodo_pago,
     };
 
     let donacion = state.donacion_service.create(new_donacion).await
@@ -138,11 +129,7 @@ pub async fn update_donacion(
         fecha,
         id_usuario: payload.id_usuario,
         id_causa_urgente: payload.id_causa_urgente,
-        estado_pago: None,
-        stripe_payment_intent_id: None,
-        stripe_charge_id: None,
-        fecha_pago_completado: None,
-        error_pago: None,
+        estado_donacion: payload.estado_donacion,
     };
 
     let donacion = state.donacion_service.update(id, updated_donacion).await

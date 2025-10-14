@@ -97,6 +97,12 @@ use super::handlers;
         handlers::donacion::update_donacion,
         handlers::donacion::delete_donacion,
         
+        // Rutas de Pagos
+        handlers::pago::get_pago_by_id,
+        handlers::pago::create_pago,
+        handlers::pago::update_pago,
+        handlers::pago::delete_pago,
+        
         // Rutas de Storage
         handlers::storage::upload_file,
         handlers::storage::delete_file,
@@ -171,6 +177,11 @@ use super::handlers;
             dto::donacion_dto::CreateDonacionDto,
             dto::donacion_dto::UpdateDonacionDto,
             
+            // Schemas de Pagos
+            dto::pago_dto::PagoResponse,
+            dto::pago_dto::CreatePagoDto,
+            dto::pago_dto::UpdatePagoDto,
+            
             // Schemas de Storage
             dto::storage_dto::FileUploadResponse,
             dto::storage_dto::FileMetadata,
@@ -198,6 +209,7 @@ use super::handlers;
         (name = "refugios", description = "Shelter management endpoints"),
         (name = "seguimientos", description = "Tracking management endpoints"),
         (name = "donaciones", description = "Donation management endpoints"),
+        (name = "pagos", description = "Payment management endpoints"),
         (name = "Storage", description = "File storage management endpoints")
     ),
     info(

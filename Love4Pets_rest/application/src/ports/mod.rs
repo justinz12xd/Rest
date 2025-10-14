@@ -12,3 +12,4 @@ pub mod refugio_repository;
 pub mod seguimiento_repository;
 pub mod donacion_repository;
 pub mod storage_port;
+pub mod pago_repository;

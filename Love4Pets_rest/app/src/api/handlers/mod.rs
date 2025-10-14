@@ -4,6 +4,7 @@ pub mod campania;
 pub mod causa_urgente;
 pub mod donacion;
 pub mod especie;
+pub mod pago;
 pub mod publicacion;
 pub mod refugio;
 pub mod seguimiento;

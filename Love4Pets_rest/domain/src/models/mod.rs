@@ -11,6 +11,7 @@ pub mod adopcion;
 pub mod refugio;
 pub mod seguimiento;
 pub mod donacion;
+pub mod pago;
 
 pub use animal::{Animal, NewAnimal, UpdateAnimal}; 
 pub use campania::{Campania, NewCampania, UpdateCampania};  

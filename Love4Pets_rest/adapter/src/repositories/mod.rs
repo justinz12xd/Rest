@@ -11,3 +11,4 @@ pub mod adopcion_repo_seaorm;
 pub mod refugio_repo_seaorm;
 pub mod seguimiento_repo_seaorm;
 pub mod donacion_repo_seaorm;
+pub mod pago_repo_seaorm;
