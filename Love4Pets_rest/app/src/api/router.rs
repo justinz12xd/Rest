@@ -153,6 +153,9 @@ pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
         )
         
         // Rutas de Pagos
+        .route("/pagos/init", 
+            axum::routing::post(handlers::pago::init_payment)
+        )
         .route("/pagos", 
             axum::routing::post(handlers::pago::create_pago)
         )

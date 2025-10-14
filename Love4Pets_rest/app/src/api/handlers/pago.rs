@@ -3,7 +3,7 @@ use std::sync::Arc;
 use uuid::Uuid;
 use chrono::DateTime;
 use crate::state::AppState;
-use crate::dto::pago_dto::{CreatePagoDto, UpdatePagoDto, PagoResponse};
+use crate::dto::pago_dto::{CreatePagoDto, UpdatePagoDto, PagoResponse, InitPaymentRequest, InitPaymentResponse};
 use domain::models::pago::{NewPago, UpdatePago};
 
 // Helper function to convert Pago to PagoResponse
@@ -45,6 +45,69 @@ pub async fn get_pago_by_id(
         })?;
     
     Ok(Json(to_response(pago)))
+}
+
+#[utoipa::path(
+    post,
+    path = "/pagos/init",
+    request_body = InitPaymentRequest,
+    responses(
+        (status = 201, description = "Payment intent created successfully", body = InitPaymentResponse),
+        (status = 400, description = "Invalid input"),
+        (status = 500, description = "Stripe error or server error")
+    ),
+    tag = "pagos"
+)]
+pub async fn init_payment(
+    State(state): State<Arc<AppState>>,
+    Json(payload): Json<InitPaymentRequest>
+) -> Result<(StatusCode, Json<InitPaymentResponse>), (StatusCode, String)> {
+    // Validar el monto
+    if payload.amount <= 0.0 {
+        return Err((StatusCode::BAD_REQUEST, "Amount must be greater than 0".to_string()));
+    }
+
+    // Crear PaymentIntent en Stripe
+    let client_secret = state.stripe_client
+        .create_payment_intent(
+            payload.amount,
+            &payload.currency,
+            payload.description.as_deref(),
+        )
+        .await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Stripe error: {}", e)))?;
+
+    // Extraer payment_intent_id del client_secret
+    // El client_secret tiene formato: "pi_xxxxx_secret_yyyyy"
+    let payment_intent_id = client_secret
+        .split("_secret_")
+        .next()
+        .unwrap_or(&client_secret)
+        .to_string();
+
+    // Crear registro de pago en la base de datos
+    let new_pago = NewPago {
+        monto: payload.amount,
+        metodo_pago: "stripe".to_string(),
+        estado_pago: Some("pending".to_string()),
+        stripe_payment_intent_id: Some(payment_intent_id.clone()),
+        stripe_charge_id: None,
+        fecha_pago_completado: None,
+        error_pago: None,
+        created_at: None,
+        id_donacion: payload.id_donacion,
+    };
+
+    let pago = state.pago_service.create_pago(new_pago).await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Database error: {}", e)))?;
+
+    let response = InitPaymentResponse {
+        client_secret,
+        payment_intent_id,
+        id_pago: pago.id_pago,
+    };
+
+    Ok((StatusCode::CREATED, Json(response)))
 }
 
 #[utoipa::path(

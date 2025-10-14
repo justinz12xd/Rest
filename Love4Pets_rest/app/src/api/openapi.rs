@@ -98,6 +98,7 @@ use super::handlers;
         handlers::donacion::delete_donacion,
         
         // Rutas de Pagos
+        handlers::pago::init_payment,
         handlers::pago::get_pago_by_id,
         handlers::pago::create_pago,
         handlers::pago::update_pago,
@@ -178,6 +179,8 @@ use super::handlers;
             dto::donacion_dto::UpdateDonacionDto,
             
             // Schemas de Pagos
+            dto::pago_dto::InitPaymentRequest,
+            dto::pago_dto::InitPaymentResponse,
             dto::pago_dto::PagoResponse,
             dto::pago_dto::CreatePagoDto,
             dto::pago_dto::UpdatePagoDto,

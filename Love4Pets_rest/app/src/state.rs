@@ -14,6 +14,7 @@ use application::services::seguimiento_service::SeguimientoService;
 use application::services::donacion_service::DonacionService;
 use application::services::pago_service::PagoService;
 use crate::infrastructure::storage::SupabaseStorageService;
+use crate::infrastructure::stripe_client::StripeClient;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -32,4 +33,5 @@ pub struct AppState {
     pub donacion_service: Arc<DonacionService>,
     pub pago_service: Arc<PagoService>,
     pub storage_service: Arc<SupabaseStorageService>,
+    pub stripe_client: Arc<StripeClient>,
 }
