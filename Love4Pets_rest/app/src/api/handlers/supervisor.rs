@@ -8,7 +8,7 @@ use domain::models::supervisor::{NewSupervisor, UpdateSupervisor};
 /// Get all supervisors
 #[utoipa::path(
     get,
-    path = "/supervisors",
+    path = "/supervisores",
     responses(
         (status = 200, description = "List of supervisors successfully retrieved", body = Vec<SupervisorResponse>)
     ),
@@ -35,7 +35,7 @@ pub async fn get_supervisors(
 /// Get supervisor by ID
 #[utoipa::path(
     get,
-    path = "/supervisors/{id}",
+    path = "/supervisores/{id}",
     params(
         ("id" = Uuid, Path, description = "Supervisor ID")
     ),
@@ -67,7 +67,7 @@ pub async fn get_supervisor_by_id(
 /// Create a new supervisor
 #[utoipa::path(
     post,
-    path = "/supervisors",
+    path = "/supervisores",
     request_body = CreateSupervisorDto,
     responses(
         (status = 201, description = "Supervisor created successfully", body = SupervisorResponse),
@@ -104,7 +104,7 @@ pub async fn create_supervisor(
 /// Update a supervisor
 #[utoipa::path(
     put,
-    path = "/supervisors/{id}",
+    path = "/supervisores/{id}",
     params(
         ("id" = Uuid, Path, description = "Supervisor ID")
     ),
@@ -147,7 +147,7 @@ pub async fn update_supervisor(
 /// Delete a supervisor
 #[utoipa::path(
     delete,
-    path = "/supervisors/{id}",
+    path = "/supervisores/{id}",
     params(
         ("id" = Uuid, Path, description = "Supervisor ID")
     ),
