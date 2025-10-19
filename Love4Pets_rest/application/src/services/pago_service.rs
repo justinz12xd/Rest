@@ -30,4 +30,12 @@ impl PagoService {
     pub async fn delete_pago(&self, id: Uuid) -> Result<(), AppError> {
         self.repo.delete_pago(id).await
     }
+
+    pub async fn list_pagos(&self, limit: i64, offset: i64) -> Result<Vec<Pago>, AppError> {
+        self.repo.list_pagos(limit, offset).await
+    }
+
+    pub async fn get_pagos_by_donacion(&self, donacion_id: Uuid) -> Result<Vec<Pago>, AppError> {
+        self.repo.get_pagos_by_donacion(donacion_id).await
+    }
 }
