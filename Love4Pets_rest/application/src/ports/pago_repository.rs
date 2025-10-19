@@ -9,4 +9,6 @@ pub trait PagoRepository: Send + Sync {
     async fn get_pago(&self, id: Uuid) -> Result<Pago, AppError>;
     async fn update_pago(&self, id: Uuid, update_pago: UpdatePago) -> Result<Pago, AppError>;
     async fn delete_pago(&self, id: Uuid) -> Result<(), AppError>;
+    async fn list_pagos(&self, limit: i64, offset: i64) -> Result<Vec<Pago>, AppError>;
+    async fn get_pagos_by_donacion(&self, donacion_id: Uuid) -> Result<Vec<Pago>, AppError>;
 }

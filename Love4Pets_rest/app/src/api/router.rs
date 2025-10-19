@@ -156,8 +156,12 @@ pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
         .route("/pagos/init", 
             axum::routing::post(handlers::pago::init_payment)
         )
+        .route("/pagos/donacion/{donacion_id}",
+            get(handlers::pago::get_pagos_by_donacion)
+        )
         .route("/pagos", 
-            axum::routing::post(handlers::pago::create_pago)
+            get(handlers::pago::list_pagos)
+            .post(handlers::pago::create_pago)
         )
         .route("/pagos/{id}",
             get(handlers::pago::get_pago_by_id)

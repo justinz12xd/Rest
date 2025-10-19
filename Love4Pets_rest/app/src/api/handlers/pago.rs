@@ -1,10 +1,17 @@
-use axum::{extract::{State, Path, Json}, http::StatusCode};
+use axum::{extract::{State, Path, Json, Query}, http::StatusCode};
 use std::sync::Arc;
 use uuid::Uuid;
 use chrono::DateTime;
+use serde::Deserialize;
 use crate::state::AppState;
 use crate::dto::pago_dto::{CreatePagoDto, UpdatePagoDto, PagoResponse, InitPaymentRequest, InitPaymentResponse};
 use domain::models::pago::{NewPago, UpdatePago};
+
+#[derive(Deserialize)]
+pub struct PaginationQuery {
+    pub limit: Option<i64>,
+    pub offset: Option<i64>,
+}
 
 // Helper function to convert Pago to PagoResponse
 fn to_response(p: domain::models::pago::Pago) -> PagoResponse {
@@ -237,4 +244,62 @@ pub async fn delete_pago(
         })?;
     
     Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    get,
+    path = "/pagos",
+    params(
+        ("limit" = Option<i64>, Query, description = "Number of pagos to return (default: 50)"),
+        ("offset" = Option<i64>, Query, description = "Number of pagos to skip (default: 0)")
+    ),
+    responses(
+        (status = 200, description = "List of pagos retrieved successfully", body = Vec<PagoResponse>),
+        (status = 500, description = "Internal server error")
+    ),
+    tag = "pagos"
+)]
+pub async fn list_pagos(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<PaginationQuery>
+) -> Result<Json<Vec<PagoResponse>>, (StatusCode, String)> {
+    let limit = query.limit.unwrap_or(50);
+    let offset = query.offset.unwrap_or(0);
+    
+    let pagos = state.pago_service.list_pagos(limit, offset).await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    
+    let responses: Vec<PagoResponse> = pagos
+        .into_iter()
+        .map(to_response)
+        .collect();
+    
+    Ok(Json(responses))
+}
+
+#[utoipa::path(
+    get,
+    path = "/pagos/donacion/{donacion_id}",
+    params(
+        ("donacion_id" = Uuid, Path, description = "Donacion ID")
+    ),
+    responses(
+        (status = 200, description = "Pagos for donacion retrieved successfully", body = Vec<PagoResponse>),
+        (status = 500, description = "Internal server error")
+    ),
+    tag = "pagos"
+)]
+pub async fn get_pagos_by_donacion(
+    State(state): State<Arc<AppState>>,
+    Path(donacion_id): Path<Uuid>
+) -> Result<Json<Vec<PagoResponse>>, (StatusCode, String)> {
+    let pagos = state.pago_service.get_pagos_by_donacion(donacion_id).await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    
+    let responses: Vec<PagoResponse> = pagos
+        .into_iter()
+        .map(to_response)
+        .collect();
+    
+    Ok(Json(responses))
 }

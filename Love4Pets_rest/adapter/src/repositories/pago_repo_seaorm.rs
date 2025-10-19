@@ -1,5 +1,5 @@
 use async_trait::async_trait;
-use sea_orm::{ActiveModelTrait, DatabaseConnection, EntityTrait, Set};
+use sea_orm::{ActiveModelTrait, DatabaseConnection, EntityTrait, Set, QueryFilter, ColumnTrait, QuerySelect};
 use uuid::Uuid;
 use rust_decimal::Decimal;
 
@@ -138,5 +138,26 @@ impl PagoRepository for SeaOrmPagoRepository {
         }
 
         Ok(())
+    }
+
+    async fn list_pagos(&self, limit: i64, offset: i64) -> Result<Vec<Pago>, AppError> {
+        let pagos = PagoEntity::find()
+            .limit(limit as u64)
+            .offset(offset as u64)
+            .all(&self.db)
+            .await
+            .map_err(|e| AppError::DbError(e.to_string()))?;
+
+        Ok(pagos.into_iter().map(Self::from_model).collect())
+    }
+
+    async fn get_pagos_by_donacion(&self, donacion_id: Uuid) -> Result<Vec<Pago>, AppError> {
+        let pagos = PagoEntity::find()
+            .filter(pago::Column::IdDonacion.eq(donacion_id))
+            .all(&self.db)
+            .await
+            .map_err(|e| AppError::DbError(e.to_string()))?;
+
+        Ok(pagos.into_iter().map(Self::from_model).collect())
     }
 }
