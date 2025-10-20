@@ -31,7 +31,6 @@ impl SeaOrmAnimalRepository {
             id_animal: m.id_animal,
             nombre: m.nombre,
             id_especie: m.id_especie,
-            especie: None, // nombre de especie no cargado; se podría hacer join si se necesita
             edad,
             estado: m.estado,
             descripcion: m.descripcion,
