@@ -8,6 +8,7 @@ pub struct AppConfig {
     pub host: String,
     pub port: u16,
     pub supabase: SupabaseConfig,
+    pub webhook_url: Option<String>,
 }
 
 /// Configuración específica para Supabase
@@ -46,11 +47,15 @@ impl AppConfig {
             storage_url: format!("{}/storage/v1", supabase_url),
         };
         
+        // URL del webhook para notificaciones (opcional)
+        let webhook_url = std::env::var("WEBHOOK_URL").ok();
+        
         Ok(Self {
             database_url,
             host,
             port,
             supabase: supabase_config,
+            webhook_url,
         })
     }
     

@@ -97,6 +97,17 @@ pub async fn create_adopcion(
     let adopcion = state.adopcion_service.create(new_adopcion).await
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
+    // Enviar notificación webhook (no bloqueante)
+    let webhook_client = state.webhook_client.clone();
+    let adopcion_clone = adopcion.clone();
+    tokio::spawn(async move {
+        let _ = webhook_client.notify_adoption_created(
+            &adopcion_clone.id_adopcion.to_string(),
+            "Usuario", // Aquí podrías obtener el nombre del usuario si lo necesitas
+            &adopcion_clone.id_publicacion.unwrap_or_default().to_string(),
+        ).await;
+    });
+
     let response = AdopcionResponse {
         id_adopcion: adopcion.id_adopcion,
         fecha_adopcion: adopcion.fecha_adopcion.map(|dt| dt.to_rfc3339()),

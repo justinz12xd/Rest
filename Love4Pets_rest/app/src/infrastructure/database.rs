@@ -103,9 +103,10 @@ pub struct RepositoryContainer {
 }
 
 /// Crea todos los servicios a partir de los repositorios
-pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConfig) -> Arc<AppState> {
+pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConfig, webhook_url: Option<String>) -> Arc<AppState> {
     let storage_service = SupabaseStorageService::new(supabase_config);
     let stripe_client = crate::infrastructure::stripe_client::StripeClient::new();
+    let webhook_client = crate::infrastructure::webhook::WebhookClient::new(webhook_url);
     
     let app_state = AppState {
         animal_service: Arc::new(AnimalService::new(repos.animal)),
@@ -124,6 +125,7 @@ pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConf
         pago_service: Arc::new(PagoService::new(repos.pago)),
         storage_service: Arc::new(storage_service),
         stripe_client: Arc::new(stripe_client),
+        webhook_client: Arc::new(webhook_client),
     };
     
     Arc::new(app_state)
