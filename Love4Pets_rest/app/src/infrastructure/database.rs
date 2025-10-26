@@ -1,6 +1,8 @@
 use std::sync::Arc;
-use sea_orm::{Database, DatabaseConnection};
+use sea_orm::{Database, DatabaseConnection, ConnectOptions};
 use anyhow::Result;
+use std::time::Duration;
+use tracing::log;
 
 use adapter::repositories::{
     animal_repo_seaorm::SeaOrmAnimalRepository,
@@ -58,9 +60,22 @@ use application::ports::{
 
 use crate::state::AppState;
 
-/// Conecta a la base de datos
+/// Conecta a la base de datos con configuración optimizada de pool
 pub async fn connect_database(database_url: &str) -> Result<DatabaseConnection> {
-    let db = Database::connect(database_url).await?;
+    let mut opt = ConnectOptions::new(database_url.to_owned());
+    
+    // Configurar pool MÍNIMO para evitar conflictos de prepared statements
+    // El problema es que múltiples conexiones crean prepared statements con el mismo nombre
+    opt.max_connections(1)        // SOLO 1 conexión para evitar conflictos
+        .min_connections(1)         // Mantener siempre 1 conexión activa
+        .connect_timeout(Duration::from_secs(10))
+        .acquire_timeout(Duration::from_secs(10))
+        .idle_timeout(Duration::from_secs(300))
+        .max_lifetime(Duration::from_secs(3600))
+        .sqlx_logging(true);
+    
+    let db = Database::connect(opt).await?;
+    println!("✅ Database connected with SINGLE connection (fixes prepared statement conflicts)");
     Ok(db)
 }
 
