@@ -2,7 +2,6 @@ use std::sync::Arc;
 use sea_orm::{Database, DatabaseConnection, ConnectOptions};
 use anyhow::Result;
 use std::time::Duration;
-use tracing::log;
 
 use adapter::repositories::{
     animal_repo_seaorm::SeaOrmAnimalRepository,
@@ -64,18 +63,18 @@ use crate::state::AppState;
 pub async fn connect_database(database_url: &str) -> Result<DatabaseConnection> {
     let mut opt = ConnectOptions::new(database_url.to_owned());
     
-    // Configurar pool MÍNIMO para evitar conflictos de prepared statements
-    // El problema es que múltiples conexiones crean prepared statements con el mismo nombre
-    opt.max_connections(1)        // SOLO 1 conexión para evitar conflictos
-        .min_connections(1)         // Mantener siempre 1 conexión activa
+    // Configurar pool con UNA SOLA CONEXIÓN para evitar conflictos de prepared statements
+    // El problema ocurre cuando múltiples conexiones intentan usar el mismo prepared statement
+    opt.max_connections(1)          // CRÍTICO: Solo 1 conexión
+        .min_connections(1)          
         .connect_timeout(Duration::from_secs(10))
-        .acquire_timeout(Duration::from_secs(10))
-        .idle_timeout(Duration::from_secs(300))
-        .max_lifetime(Duration::from_secs(3600))
-        .sqlx_logging(true);
+        .acquire_timeout(Duration::from_secs(30))  // Aumentado para esperar la conexión
+        .idle_timeout(Duration::from_secs(600))    // Mantener conexión viva más tiempo
+        .max_lifetime(Duration::from_secs(7200))   // Lifetime más largo
+        .sqlx_logging(false);  // Desactivar logging para mejorar performance
     
     let db = Database::connect(opt).await?;
-    println!("✅ Database connected with SINGLE connection (fixes prepared statement conflicts)");
+    println!("✅ Database connected with single connection pool");
     Ok(db)
 }
 
@@ -118,7 +117,7 @@ pub struct RepositoryContainer {
 }
 
 /// Crea todos los servicios a partir de los repositorios
-pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConfig, webhook_url: Option<String>) -> Arc<AppState> {
+pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConfig, webhook_url: Option<String>, db: DatabaseConnection) -> Arc<AppState> {
     let storage_service = SupabaseStorageService::new(supabase_config);
     let stripe_client = crate::infrastructure::stripe_client::StripeClient::new();
     let webhook_client = crate::infrastructure::webhook::WebhookClient::new(webhook_url);
@@ -141,6 +140,7 @@ pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConf
         storage_service: Arc::new(storage_service),
         stripe_client: Arc::new(stripe_client),
         webhook_client: Arc::new(webhook_client),
+        db,
     };
     
     Arc::new(app_state)

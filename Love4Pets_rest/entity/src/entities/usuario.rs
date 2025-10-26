@@ -15,6 +15,8 @@ pub struct Model {
     pub telefono: Option<String>,
     pub direccion: Option<String>,
     pub fecha_registro: Option<Date>,
+    pub rol: Option<String>,
+    pub id_refugio: Option<Uuid>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

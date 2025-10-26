@@ -83,6 +83,18 @@ use super::handlers;
         handlers::refugio::update_refugio,
         handlers::refugio::delete_refugio,
         
+        // Rutas de Autenticación
+        handlers::auth::login,
+        handlers::auth::register,
+        handlers::auth::me,
+        
+        // Rutas de Gestión de Refugios
+        handlers::refugio::get_pending_animals,
+        handlers::refugio::adopt_animal,
+        handlers::refugio::get_adoption_requests,
+        handlers::refugio::accept_adoption,
+        handlers::refugio::reject_adoption,
+        
         // Rutas de Seguimientos
         handlers::seguimiento::get_seguimientos,
         handlers::seguimiento::get_seguimiento_by_id,
@@ -210,6 +222,8 @@ use super::handlers;
         (name = "publicaciones", description = "Publication management endpoints"),
         (name = "adopciones", description = "Adoption management endpoints"),
         (name = "refugios", description = "Shelter management endpoints"),
+        (name = "Autenticación", description = "Authentication endpoints - Login, Register, User info"),
+        (name = "Gestión de Refugios", description = "Shelter management endpoints - Animals, Adoption requests"),
         (name = "seguimientos", description = "Tracking management endpoints"),
         (name = "donaciones", description = "Donation management endpoints"),
         (name = "pagos", description = "Payment management endpoints"),

@@ -12,6 +12,13 @@ pub struct Model {
     pub estado: Option<String>,
     pub id_publicacion: Option<Uuid>,
     pub id_usuario: Option<Uuid>,
+    pub nombre_solicitante: Option<String>,
+    pub email_solicitante: Option<String>,
+    pub telefono_solicitante: Option<String>,
+    #[sea_orm(column_type = "Text", nullable)]
+    pub direccion_solicitante: Option<String>,
+    #[sea_orm(column_type = "Text", nullable)]
+    pub mensaje: Option<String>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

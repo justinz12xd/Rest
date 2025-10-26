@@ -11,6 +11,8 @@ pub struct CreateUsuarioDto {
     pub telefono: Option<String>,
     pub direccion: Option<String>,
     pub fecha_registro: Option<String>,
+    pub rol: Option<String>,
+    pub id_refugio: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
@@ -22,6 +24,8 @@ pub struct UsuarioResponse {
     pub telefono: Option<String>,
     pub direccion: Option<String>,
     pub fecha_registro: Option<String>,
+    pub rol: Option<String>,
+    pub id_refugio: Option<Uuid>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
@@ -32,4 +36,6 @@ pub struct UpdateUsuarioDto {
     pub telefono: Option<String>,
     pub direccion: Option<String>,
     pub fecha_registro: Option<String>,
+    pub rol: Option<String>,
+    pub id_refugio: Option<Uuid>,
 }

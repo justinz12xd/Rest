@@ -16,6 +16,7 @@ use application::services::pago_service::PagoService;
 use crate::infrastructure::storage::SupabaseStorageService;
 use crate::infrastructure::webhook::WebhookClient;
 use crate::infrastructure::stripe_client::StripeClient;
+use sea_orm::DatabaseConnection;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -36,4 +37,5 @@ pub struct AppState {
     pub storage_service: Arc<SupabaseStorageService>,
     pub stripe_client: Arc<StripeClient>,
     pub webhook_client: Arc<WebhookClient>,
+    pub db: DatabaseConnection,
 }

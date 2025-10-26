@@ -9,7 +9,18 @@ use crate::api::openapi::ApiDoc;
 /// Crea el router principal con todas las rutas de la API
 pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
     Router::new()
-        // Rutas de Animales
+        // ==================== RUTAS DE AUTENTICACIÓN ====================
+        .route("/auth/login",
+            axum::routing::post(handlers::auth::login)
+        )
+        .route("/auth/register",
+            axum::routing::post(handlers::auth::register)
+        )
+        .route("/auth/me",
+            get(handlers::auth::me)
+        )
+        
+        // ==================== RUTAS DE ANIMALES ====================
         .route("/animals", 
             get(handlers::animal::get_animals)
             .post(handlers::animal::create_animal)
@@ -128,6 +139,23 @@ pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
             get(handlers::refugio::get_refugio_by_id)
             .put(handlers::refugio::update_refugio)
             .delete(handlers::refugio::delete_refugio)
+        )
+        
+        // ==================== RUTAS DE GESTIÓN DE REFUGIOS ====================
+        .route("/refugio/animals-pending",
+            get(handlers::refugio::get_pending_animals)
+        )
+        .route("/refugio/adopt-animal/{id}",
+            axum::routing::post(handlers::refugio::adopt_animal)
+        )
+        .route("/refugio/adoption-requests",
+            get(handlers::refugio::get_adoption_requests)
+        )
+        .route("/refugio/adoption-requests/{id}/accept",
+            axum::routing::put(handlers::refugio::accept_adoption)
+        )
+        .route("/refugio/adoption-requests/{id}/reject",
+            axum::routing::put(handlers::refugio::reject_adoption)
         )
         
         // Rutas de Seguimientos

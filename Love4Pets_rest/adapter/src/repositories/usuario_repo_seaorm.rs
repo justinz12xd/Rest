@@ -58,6 +58,8 @@ impl UsuarioRepository for SeaOrmUsuarioRepository {
             telefono: Set(new.telefono),
             direccion: Set(new.direccion),
             fecha_registro: Set(Some(fecha_registro)),
+            rol: Set(Some("normal".to_string())),
+            id_refugio: Set(None),
         };
         let res = active_model.insert(&self.db)
             .await

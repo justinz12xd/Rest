@@ -17,6 +17,7 @@ uuid = { workspace = true }
 application = { path = "../application" }
 adapter = { path = "../adapter" }
 domain = { path = "../domain" }
+entity = { path = "../entity" }
 anyhow = { workspace = true }
 utoipa = { workspace = true }
 utoipa-swagger-ui = { workspace = true }

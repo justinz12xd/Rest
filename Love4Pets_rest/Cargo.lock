@@ -93,6 +93,7 @@ dependencies = [
  "chrono",
  "domain",
  "dotenvy",
+ "entity",
  "mime",
  "reqwest",
  "sea-orm",

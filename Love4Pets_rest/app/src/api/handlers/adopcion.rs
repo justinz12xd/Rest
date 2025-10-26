@@ -27,6 +27,11 @@ pub async fn list_adopciones(
         estado: a.estado,
         id_publicacion: a.id_publicacion.unwrap_or_default(),
         id_usuario: a.id_usuario.unwrap_or_default(),
+        nombre_solicitante: None,  // TODO: Agregar cuando se actualice el modelo
+        email_solicitante: None,
+        telefono_solicitante: None,
+        direccion_solicitante: None,
+        mensaje: None,
     }).collect();
     
     Ok(Json(response))
@@ -58,6 +63,11 @@ pub async fn get_adopcion_by_id(
         estado: adopcion.estado,
         id_publicacion: adopcion.id_publicacion.unwrap_or_default(),
         id_usuario: adopcion.id_usuario.unwrap_or_default(),
+        nombre_solicitante: None,  // TODO: Agregar cuando se actualice el modelo
+        email_solicitante: None,
+        telefono_solicitante: None,
+        direccion_solicitante: None,
+        mensaje: None,
     };
 
     Ok(Json(response))
@@ -114,6 +124,11 @@ pub async fn create_adopcion(
         estado: adopcion.estado,
         id_publicacion: adopcion.id_publicacion.unwrap_or_default(),
         id_usuario: adopcion.id_usuario.unwrap_or_default(),
+        nombre_solicitante: None,  // TODO: Agregar cuando se actualice el modelo
+        email_solicitante: None,
+        telefono_solicitante: None,
+        direccion_solicitante: None,
+        mensaje: None,
     };
 
     Ok(Json(response))
@@ -164,6 +179,11 @@ pub async fn update_adopcion(
         estado: adopcion.estado,
         id_publicacion: adopcion.id_publicacion.unwrap_or_default(),
         id_usuario: adopcion.id_usuario.unwrap_or_default(),
+        nombre_solicitante: None,  // TODO: Agregar cuando se actualice el modelo
+        email_solicitante: None,
+        telefono_solicitante: None,
+        direccion_solicitante: None,
+        mensaje: None,
     };
 
     Ok(Json(response))

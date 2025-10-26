@@ -36,8 +36,8 @@ async fn main() -> Result<()> {
     let db = database::connect_database(&config.database_url).await?;
     
     // Crear repositorios y servicios
-    let repositories = database::create_repositories(db);
-    let app_state = database::create_services(repositories, config.supabase.clone(), config.webhook_url.clone());
+    let repositories = database::create_repositories(db.clone());
+    let app_state = database::create_services(repositories, config.supabase.clone(), config.webhook_url.clone(), db);
     
     // Crear aplicación con rutas y middleware
     let app = server::create_app(app_state);

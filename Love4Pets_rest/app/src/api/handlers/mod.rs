@@ -1,5 +1,6 @@
 pub mod adopcion;
 pub mod animal;
+pub mod auth;
 pub mod campania;
 pub mod causa_urgente;
 pub mod donacion;

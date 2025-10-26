@@ -27,6 +27,8 @@ pub async fn get_usuarios(
         telefono: u.telefono,
         direccion: u.direccion,
         fecha_registro: u.fecha_registro.map(|dt| dt.to_rfc3339()),
+        rol: None,  // TODO: Agregar cuando se actualice el modelo
+        id_refugio: None,  // TODO: Agregar cuando se actualice el modelo
     }).collect();
     
     Ok(Json(response))
@@ -59,6 +61,8 @@ pub async fn get_usuario_by_id(
         telefono: usuario.telefono,
         direccion: usuario.direccion,
         fecha_registro: usuario.fecha_registro.map(|dt| dt.to_rfc3339()),
+        rol: None,  // TODO: Agregar cuando se actualice el modelo
+        id_refugio: None,  // TODO: Agregar cuando se actualice el modelo
     };
 
     Ok(Json(response))
@@ -97,6 +101,8 @@ pub async fn create_usuario(
         telefono: usuario.telefono,
         direccion: usuario.direccion,
         fecha_registro: usuario.fecha_registro.map(|dt| dt.to_rfc3339()),
+        rol: None,  // TODO: Agregar cuando se actualice el modelo
+        id_refugio: None,  // TODO: Agregar cuando se actualice el modelo
     };
 
     Ok((StatusCode::CREATED, Json(response)))
@@ -141,6 +147,8 @@ pub async fn update_usuario(
         telefono: usuario.telefono,
         direccion: usuario.direccion,
         fecha_registro: usuario.fecha_registro.map(|dt| dt.to_rfc3339()),
+        rol: None,  // TODO: Agregar cuando se actualice el modelo
+        id_refugio: None,  // TODO: Agregar cuando se actualice el modelo
     };
 
     Ok(Json(response))

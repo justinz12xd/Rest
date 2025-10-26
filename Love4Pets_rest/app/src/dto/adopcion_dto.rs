@@ -8,13 +8,24 @@ pub struct CreateAdopcionDto {
     pub estado: Option<String>,
     pub id_usuario: Uuid,
     pub id_publicacion: Uuid,
+    pub nombre_solicitante: Option<String>,
+    pub email_solicitante: Option<String>,
+    pub telefono_solicitante: Option<String>,
+    pub direccion_solicitante: Option<String>,
+    pub mensaje: Option<String>,
 }
+
 #[derive(Deserialize, ToSchema)]
 pub struct UpdateAdopcionDto {
     pub fecha_adopcion: Option<String>,
     pub estado: Option<String>,
     pub id_usuario: Option<Uuid>,
     pub id_publicacion: Option<Uuid>,
+    pub nombre_solicitante: Option<String>,
+    pub email_solicitante: Option<String>,
+    pub telefono_solicitante: Option<String>,
+    pub direccion_solicitante: Option<String>,
+    pub mensaje: Option<String>,
 }
 
 #[derive(Serialize, ToSchema)]
@@ -24,4 +35,9 @@ pub struct AdopcionResponse {
     pub estado: Option<String>,
     pub id_usuario: Uuid,
     pub id_publicacion: Uuid,
+    pub nombre_solicitante: Option<String>,
+    pub email_solicitante: Option<String>,
+    pub telefono_solicitante: Option<String>,
+    pub direccion_solicitante: Option<String>,
+    pub mensaje: Option<String>,
 }
