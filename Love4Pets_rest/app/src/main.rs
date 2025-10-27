@@ -2,6 +2,7 @@ mod state;
 mod config;
 mod infrastructure;
 mod api;
+mod auth;
 mod dto {
     pub mod animal_dto;
     pub mod especie_dto;

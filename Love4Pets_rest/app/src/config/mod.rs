@@ -17,6 +17,7 @@ pub struct SupabaseConfig {
     pub url: String,
     pub key: String,
     pub storage_url: String,
+    pub jwt_secret: String,
 }
 
 impl AppConfig {
@@ -41,10 +42,14 @@ impl AppConfig {
         let supabase_key = std::env::var("SUPABASE_KEY")
             .expect("SUPABASE_KEY must be set in .env file");
         
+        let supabase_jwt_secret = std::env::var("SUPABASE_JWT_SECRET")
+            .expect("SUPABASE_JWT_SECRET must be set in .env file");
+        
         let supabase_config = SupabaseConfig {
             url: supabase_url.clone(),
             key: supabase_key,
             storage_url: format!("{}/storage/v1", supabase_url),
+            jwt_secret: supabase_jwt_secret,
         };
         
         // URL del webhook para notificaciones (opcional)

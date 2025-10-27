@@ -1,49 +1,90 @@
-use axum::{Router, routing::get};
+use axum::{Router, routing::get, middleware};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
+use std::sync::Arc;
 
 use super::handlers;
 use crate::state::AppState;
 use crate::api::openapi::ApiDoc;
+use crate::auth::middleware::auth_middleware;
 
 /// Crea el router principal con todas las rutas de la API
-pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
+pub fn create_api_router() -> Router<Arc<AppState>> {
     Router::new()
-        // ==================== RUTAS DE AUTENTICACIÓN ====================
-        .route("/auth/login",
-            axum::routing::post(handlers::auth::login)
+        // Rutas públicas (no requieren autenticación)
+        .merge(public_routes())
+        // Rutas protegidas (requieren autenticación)
+        .merge(protected_routes())
+        // Swagger UI (público)
+        .merge(
+            SwaggerUi::new("/swagger-ui")
+                .url("/api-doc/openapi.json", ApiDoc::openapi())
         )
-        .route("/auth/register",
-            axum::routing::post(handlers::auth::register)
-        )
-        .route("/auth/me",
-            get(handlers::auth::me)
-        )
+}
+
+/// Rutas públicas - No requieren autenticación
+fn public_routes() -> Router<Arc<AppState>> {
+    Router::new()
+        // ==================== AUTENTICACIÓN ====================
+        .route("/auth/login", axum::routing::post(handlers::auth::login))
+        .route("/auth/register", axum::routing::post(handlers::auth::register))
         
-        // ==================== RUTAS DE ANIMALES ====================
+        // ==================== CONSULTAS PÚBLICAS (GET) ====================
+        // Animales
+        .route("/animals", get(handlers::animal::get_animals))
+        .route("/animals/{id}", get(handlers::animal::get_animal_by_id))
+        
+        // Especies
+        .route("/especies", get(handlers::especie::get_especies))
+        .route("/especies/{id}", get(handlers::especie::get_especie_by_id))
+        
+        // Campañas
+        .route("/campanias", get(handlers::campania::get_campanias))
+        .route("/campanias/{id}", get(handlers::campania::get_campania_by_id))
+        
+        // Causas Urgentes
+        .route("/causas_urgentes", get(handlers::causa_urgente::get_causas_urgentes))
+        .route("/causas_urgentes/{id}", get(handlers::causa_urgente::get_causa_urgente_by_id))
+        
+        // Publicaciones
+        .route("/publicaciones", get(handlers::publicacion::get_publicaciones))
+        .route("/publicaciones/{id}", get(handlers::publicacion::get_publicacion_by_id))
+        
+        // Refugios
+        .route("/refugios", get(handlers::refugio::get_refugios))
+        .route("/refugios/{id}", get(handlers::refugio::get_refugio_by_id))
+        
+        // Tipo de Campañas
+        .route("/tipo_campanias", get(handlers::tipo_campania::get_tipo_campanias))
+        .route("/tipo_campanias/{id}", get(handlers::tipo_campania::get_tipo_campania_by_id))
+}
+
+/// Rutas protegidas - Requieren autenticación JWT
+fn protected_routes() -> Router<Arc<AppState>> {
+    Router::new()
+        // ==================== AUTH ME ====================
+        .route("/auth/me", get(handlers::auth::me))
+        
+        // ==================== ANIMALES (CRUD) ====================
         .route("/animals", 
-            get(handlers::animal::get_animals)
-            .post(handlers::animal::create_animal)
+            axum::routing::post(handlers::animal::create_animal)
         )
         .route("/animals/{id}",
-            get(handlers::animal::get_animal_by_id)
-            .put(handlers::animal::update_animal)
+            axum::routing::put(handlers::animal::update_animal)
             .delete(handlers::animal::delete_animal)
         )
         
-        // Rutas de Especies
-        .route("/especies", 
-            get(handlers::especie::get_especies)
-            .post(handlers::especie::create_especie)
+        // ==================== ESPECIES (CRUD) ====================
+        .route("/especies",
+            axum::routing::post(handlers::especie::create_especie)
         )
         .route("/especies/{id}",
-            get(handlers::especie::get_especie_by_id)
-            .put(handlers::especie::update_especie)
+            axum::routing::put(handlers::especie::update_especie)
             .delete(handlers::especie::delete_especie)
         )
         
-        // Rutas de Supervisores
-        .route("/supervisores", 
+        // ==================== SUPERVISORES ====================
+        .route("/supervisores",
             get(handlers::supervisor::get_supervisors)
             .post(handlers::supervisor::create_supervisor)
         )
@@ -53,30 +94,26 @@ pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
             .delete(handlers::supervisor::delete_supervisor)
         )
         
-        // Rutas de Campañas
-        .route("/campanias", 
-            get(handlers::campania::get_campanias)
-            .post(handlers::campania::create_campania)
+        // ==================== CAMPAÑAS (CRUD) ====================
+        .route("/campanias",
+            axum::routing::post(handlers::campania::create_campania)
         )
         .route("/campanias/{id}",
-            get(handlers::campania::get_campania_by_id)
-            .put(handlers::campania::update_campania)
+            axum::routing::put(handlers::campania::update_campania)
             .delete(handlers::campania::delete_campania)
         )
         
-        // Rutas de Causas Urgentes
-        .route("/causas_urgentes", 
-            get(handlers::causa_urgente::get_causas_urgentes)
-            .post(handlers::causa_urgente::create_causa_urgente)
+        // ==================== CAUSAS URGENTES (CRUD) ====================
+        .route("/causas_urgentes",
+            axum::routing::post(handlers::causa_urgente::create_causa_urgente)
         )
         .route("/causas_urgentes/{id}",
-            get(handlers::causa_urgente::get_causa_urgente_by_id)
-            .put(handlers::causa_urgente::update_causa_urgente)
+            axum::routing::put(handlers::causa_urgente::update_causa_urgente)
             .delete(handlers::causa_urgente::delete_causa_urgente)
         )
         
-        // Rutas de Usuarios
-        .route("/usuarios", 
+        // ==================== USUARIOS ====================
+        .route("/usuarios",
             get(handlers::usuario::get_usuarios)
             .post(handlers::usuario::create_usuario)
         )
@@ -86,19 +123,17 @@ pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
             .delete(handlers::usuario::delete_usuario)
         )
         
-        // Rutas de Tipo de Campañas
-        .route("/tipo_campanias", 
-            get(handlers::tipo_campania::get_tipo_campanias)
-            .post(handlers::tipo_campania::create_tipo_campania)
+        // ==================== TIPO CAMPAÑAS (CRUD) ====================
+        .route("/tipo_campanias",
+            axum::routing::post(handlers::tipo_campania::create_tipo_campania)
         )
         .route("/tipo_campanias/{id}",
-            get(handlers::tipo_campania::get_tipo_campania_by_id)
-            .put(handlers::tipo_campania::update_tipo_campania)
+            axum::routing::put(handlers::tipo_campania::update_tipo_campania)
             .delete(handlers::tipo_campania::delete_tipo_campania)
         )
         
-        // Rutas de Voluntarios
-        .route("/voluntarios", 
+        // ==================== VOLUNTARIOS ====================
+        .route("/voluntarios",
             get(handlers::voluntario::list_voluntarios)
             .post(handlers::voluntario::create_voluntario)
         )
@@ -108,19 +143,17 @@ pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
             .delete(handlers::voluntario::delete_voluntario)
         )
         
-        // Rutas de Publicaciones
-        .route("/publicaciones", 
-            get(handlers::publicacion::get_publicaciones)
-            .post(handlers::publicacion::create_publicacion)
+        // ==================== PUBLICACIONES (CRUD) ====================
+        .route("/publicaciones",
+            axum::routing::post(handlers::publicacion::create_publicacion)
         )
         .route("/publicaciones/{id}",
-            get(handlers::publicacion::get_publicacion_by_id)
-            .put(handlers::publicacion::update_publicacion)
+            axum::routing::put(handlers::publicacion::update_publicacion)
             .delete(handlers::publicacion::delete_publicacion)
         )
         
-        // Rutas de Adopciones
-        .route("/adopciones", 
+        // ==================== ADOPCIONES ====================
+        .route("/adopciones",
             get(handlers::adopcion::list_adopciones)
             .post(handlers::adopcion::create_adopcion)
         )
@@ -130,18 +163,16 @@ pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
             .delete(handlers::adopcion::delete_adopcion)
         )
         
-        // Rutas de Refugios
-        .route("/refugios", 
-            get(handlers::refugio::get_refugios)
-            .post(handlers::refugio::create_refugio)
+        // ==================== REFUGIOS (CRUD) ====================
+        .route("/refugios",
+            axum::routing::post(handlers::refugio::create_refugio)
         )
         .route("/refugios/{id}",
-            get(handlers::refugio::get_refugio_by_id)
-            .put(handlers::refugio::update_refugio)
+            axum::routing::put(handlers::refugio::update_refugio)
             .delete(handlers::refugio::delete_refugio)
         )
         
-        // ==================== RUTAS DE GESTIÓN DE REFUGIOS ====================
+        // ==================== GESTIÓN DE REFUGIOS ====================
         .route("/refugio/animals-pending",
             get(handlers::refugio::get_pending_animals)
         )
@@ -158,8 +189,8 @@ pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
             axum::routing::put(handlers::refugio::reject_adoption)
         )
         
-        // Rutas de Seguimientos
-        .route("/seguimientos", 
+        // ==================== SEGUIMIENTOS ====================
+        .route("/seguimientos",
             get(handlers::seguimiento::get_seguimientos)
             .post(handlers::seguimiento::create_seguimiento)
         )
@@ -169,8 +200,8 @@ pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
             .delete(handlers::seguimiento::delete_seguimiento)
         )
         
-        // Rutas de Donaciones
-        .route("/donaciones", 
+        // ==================== DONACIONES ====================
+        .route("/donaciones",
             get(handlers::donacion::get_donaciones)
             .post(handlers::donacion::create_donacion)
         )
@@ -180,14 +211,14 @@ pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
             .delete(handlers::donacion::delete_donacion)
         )
         
-        // Rutas de Pagos
-        .route("/pagos/init", 
+        // ==================== PAGOS ====================
+        .route("/pagos/init",
             axum::routing::post(handlers::pago::init_payment)
         )
         .route("/pagos/donacion/{donacion_id}",
             get(handlers::pago::get_pagos_by_donacion)
         )
-        .route("/pagos", 
+        .route("/pagos",
             get(handlers::pago::list_pagos)
             .post(handlers::pago::create_pago)
         )
@@ -197,7 +228,7 @@ pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
             .delete(handlers::pago::delete_pago)
         )
         
-        // Rutas de Storage
+        // ==================== STORAGE ====================
         .route("/storage/upload",
             axum::routing::post(handlers::storage::upload_file)
         )
@@ -212,11 +243,5 @@ pub fn create_api_router() -> Router<std::sync::Arc<AppState>> {
         )
         .route("/storage/url",
             get(handlers::storage::get_public_url)
-        )
-        
-        // Swagger UI
-        .merge(
-            SwaggerUi::new("/swagger-ui")
-                .url("/api-doc/openapi.json", ApiDoc::openapi())
         )
 }

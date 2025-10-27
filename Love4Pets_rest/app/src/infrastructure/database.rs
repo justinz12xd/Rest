@@ -39,6 +39,7 @@ use application::services::{
 
 use crate::config::SupabaseConfig;
 use crate::infrastructure::storage::SupabaseStorageService;
+use crate::auth::JwtValidator;
 
 use application::ports::{
     animal_repository::AnimalRepository,
@@ -118,9 +119,13 @@ pub struct RepositoryContainer {
 
 /// Crea todos los servicios a partir de los repositorios
 pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConfig, webhook_url: Option<String>, db: DatabaseConnection) -> Arc<AppState> {
-    let storage_service = SupabaseStorageService::new(supabase_config);
+    let storage_service = SupabaseStorageService::new(supabase_config.clone());
     let stripe_client = crate::infrastructure::stripe_client::StripeClient::new();
     let webhook_client = crate::infrastructure::webhook::WebhookClient::new(webhook_url);
+    
+    // Crear validador JWT
+    let jwt_validator = JwtValidator::new(&supabase_config.jwt_secret)
+        .expect("Failed to create JWT validator");
     
     let app_state = AppState {
         animal_service: Arc::new(AnimalService::new(repos.animal)),
@@ -140,6 +145,7 @@ pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConf
         storage_service: Arc::new(storage_service),
         stripe_client: Arc::new(stripe_client),
         webhook_client: Arc::new(webhook_client),
+        jwt_validator: Arc::new(jwt_validator),
         db,
     };
     
