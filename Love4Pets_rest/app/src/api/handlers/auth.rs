@@ -34,7 +34,15 @@ pub async fn login(
         .usuario_service
         .find_by_email(&payload.email)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Database error: {}", e)))?;
+        .map_err(|e| {
+            // Si el usuario no existe, retornar 401 (no 500)
+            match e {
+                application::error::AppError::NotFound(_) => {
+                    (StatusCode::UNAUTHORIZED, "Invalid email or password".to_string())
+                }
+                _ => (StatusCode::INTERNAL_SERVER_ERROR, format!("Database error: {}", e))
+            }
+        })?;
     
     // Verificar password con bcrypt
     let valid = bcrypt::verify(&payload.password, &usuario.contrasenia)
