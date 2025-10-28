@@ -109,17 +109,26 @@ pub async fn create_animal(
     let created = state.animal_service.create(new_animal).await
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
     
-    Ok((StatusCode::CREATED, Json(AnimalResponse {
+    // 🔔 Enviar notificación WebSocket en background
+    let response = AnimalResponse {
         id_animal: created.id_animal,
-        nombre: created.nombre,
+        nombre: created.nombre.clone(),
         id_especie: created.id_especie,
         edad: created.edad,
-        estado: created.estado,
-        descripcion: created.descripcion,
-        fotos: created.fotos,
-        estado_adopcion: created.estado_adopcion,
+        estado: created.estado.clone(),
+        descripcion: created.descripcion.clone(),
+        fotos: created.fotos.clone(),
+        estado_adopcion: created.estado_adopcion.clone(),
         id_refugio: created.id_refugio,
-    })))
+    };
+    
+    let notifier = state.websocket_notifier.clone();
+    let response_clone = response.clone();
+    tokio::spawn(async move {
+        notifier.notify_animal_created(&response_clone).await;
+    });
+    
+    Ok((StatusCode::CREATED, Json(response)))
 }
 
 /// Update animal
@@ -156,17 +165,26 @@ pub async fn update_animal(
     let updated = state.animal_service.update(id, update).await
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
     
-    Ok(Json(AnimalResponse {
+    // 🔔 Enviar notificación WebSocket en background
+    let response = AnimalResponse {
         id_animal: updated.id_animal,
-        nombre: updated.nombre,
+        nombre: updated.nombre.clone(),
         id_especie: updated.id_especie,
         edad: updated.edad,
-        estado: updated.estado,
-        descripcion: updated.descripcion,
-        fotos: updated.fotos,
-        estado_adopcion: updated.estado_adopcion,
+        estado: updated.estado.clone(),
+        descripcion: updated.descripcion.clone(),
+        fotos: updated.fotos.clone(),
+        estado_adopcion: updated.estado_adopcion.clone(),
         id_refugio: updated.id_refugio,
-    }))
+    };
+    
+    let notifier = state.websocket_notifier.clone();
+    let response_clone = response.clone();
+    tokio::spawn(async move {
+        notifier.notify_animal_updated(&response_clone).await;
+    });
+    
+    Ok(Json(response))
 }
 
 /// Delete animal
@@ -188,6 +206,12 @@ pub async fn delete_animal(
 ) -> Result<StatusCode, (StatusCode, String)> {
     state.animal_service.delete(id).await
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    
+    // 🔔 Enviar notificación WebSocket en background
+    let notifier = state.websocket_notifier.clone();
+    tokio::spawn(async move {
+        notifier.notify_animal_deleted(id).await;
+    });
     
     Ok(StatusCode::NO_CONTENT)
 }

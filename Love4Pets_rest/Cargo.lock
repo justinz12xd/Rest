@@ -96,6 +96,7 @@ dependencies = [
  "entity",
  "jsonwebtoken",
  "mime",
+ "once_cell",
  "reqwest",
  "sea-orm",
  "serde",

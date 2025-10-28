@@ -3,6 +3,7 @@ mod config;
 mod infrastructure;
 mod api;
 mod auth;
+mod notifications;
 mod dto {
     pub mod animal_dto;
     pub mod especie_dto;
@@ -38,7 +39,7 @@ async fn main() -> Result<()> {
     
     // Crear repositorios y servicios
     let repositories = database::create_repositories(db.clone());
-    let app_state = database::create_services(repositories, config.supabase.clone(), config.webhook_url.clone(), db);
+    let app_state = database::create_services(repositories, config.supabase.clone(), config.webhook_url.clone(), config.websocket_url.clone(), db);
     
     // Crear aplicación con rutas y middleware
     let app = server::create_app(app_state);

@@ -17,6 +17,7 @@ use crate::infrastructure::storage::SupabaseStorageService;
 use crate::infrastructure::webhook::WebhookClient;
 use crate::infrastructure::stripe_client::StripeClient;
 use crate::auth::JwtValidator;
+use crate::notifications::WebSocketNotifier;
 use sea_orm::DatabaseConnection;
 
 #[derive(Clone)]
@@ -38,6 +39,7 @@ pub struct AppState {
     pub storage_service: Arc<SupabaseStorageService>,
     pub stripe_client: Arc<StripeClient>,
     pub webhook_client: Arc<WebhookClient>,
+    pub websocket_notifier: Arc<WebSocketNotifier>,
     pub jwt_validator: Arc<JwtValidator>,
     pub db: DatabaseConnection,
 }

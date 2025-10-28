@@ -26,7 +26,7 @@ pub struct UpdateAnimalDto {
     pub id_refugio: Option<Uuid>,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize, Clone, ToSchema)]
 pub struct AnimalResponse {
     pub id_animal: Uuid,
     pub nombre: String,

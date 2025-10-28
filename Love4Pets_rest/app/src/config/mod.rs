@@ -9,6 +9,7 @@ pub struct AppConfig {
     pub port: u16,
     pub supabase: SupabaseConfig,
     pub webhook_url: Option<String>,
+    pub websocket_url: Option<String>,
 }
 
 /// Configuración específica para Supabase
@@ -55,12 +56,16 @@ impl AppConfig {
         // URL del webhook para notificaciones (opcional)
         let webhook_url = std::env::var("WEBHOOK_URL").ok();
         
+        // URL del servidor WebSocket para notificaciones en tiempo real (opcional)
+        let websocket_url = std::env::var("WEBSOCKET_URL").ok();
+        
         Ok(Self {
             database_url,
             host,
             port,
             supabase: supabase_config,
             webhook_url,
+            websocket_url,
         })
     }
     

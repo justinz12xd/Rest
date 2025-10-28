@@ -40,6 +40,7 @@ use application::services::{
 use crate::config::SupabaseConfig;
 use crate::infrastructure::storage::SupabaseStorageService;
 use crate::auth::JwtValidator;
+use crate::notifications::WebSocketNotifier;
 
 use application::ports::{
     animal_repository::AnimalRepository,
@@ -118,10 +119,18 @@ pub struct RepositoryContainer {
 }
 
 /// Crea todos los servicios a partir de los repositorios
-pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConfig, webhook_url: Option<String>, db: DatabaseConnection) -> Arc<AppState> {
+pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConfig, webhook_url: Option<String>, websocket_url: Option<String>, db: DatabaseConnection) -> Arc<AppState> {
     let storage_service = SupabaseStorageService::new(supabase_config.clone());
     let stripe_client = crate::infrastructure::stripe_client::StripeClient::new();
     let webhook_client = crate::infrastructure::webhook::WebhookClient::new(webhook_url);
+    let websocket_notifier = WebSocketNotifier::new(websocket_url);
+    
+    // Log WebSocket configuration status
+    if websocket_notifier.is_enabled() {
+        println!("🔌 WebSocket notifications enabled");
+    } else {
+        println!("⚠️  WebSocket notifications disabled (WEBSOCKET_URL not set)");
+    }
     
     // Crear validador JWT
     let jwt_validator = JwtValidator::new(&supabase_config.jwt_secret)
@@ -145,6 +154,7 @@ pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConf
         storage_service: Arc::new(storage_service),
         stripe_client: Arc::new(stripe_client),
         webhook_client: Arc::new(webhook_client),
+        websocket_notifier: Arc::new(websocket_notifier),
         jwt_validator: Arc::new(jwt_validator),
         db,
     };
