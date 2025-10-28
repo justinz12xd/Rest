@@ -29,6 +29,8 @@ pub async fn login(
     State(state): State<Arc<AppState>>,
     Json(payload): Json<LoginRequest>,
 ) -> Result<Json<AuthResponse>, (StatusCode, String)> {
+    println!("🔐 Login attempt for email: {}", payload.email);
+    
     // Buscar usuario por email
     let usuario = state
         .usuario_service
@@ -38,19 +40,34 @@ pub async fn login(
             // Si el usuario no existe, retornar 401 (no 500)
             match e {
                 application::error::AppError::NotFound(_) => {
+                    println!("❌ Usuario no encontrado: {}", payload.email);
                     (StatusCode::UNAUTHORIZED, "Invalid email or password".to_string())
                 }
-                _ => (StatusCode::INTERNAL_SERVER_ERROR, format!("Database error: {}", e))
+                _ => {
+                    println!("❌ Database error: {}", e);
+                    (StatusCode::INTERNAL_SERVER_ERROR, format!("Database error: {}", e))
+                }
             }
         })?;
     
+    println!("✅ Usuario encontrado: {}", usuario.email);
+    
+    println!("✅ Usuario encontrado: {}", usuario.email);
+    
     // Verificar password con bcrypt
+    println!("🔍 Verificando contraseña...");
     let valid = bcrypt::verify(&payload.password, &usuario.contrasenia)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Password verification error: {}", e)))?;
+        .map_err(|e| {
+            println!("❌ Error en verificación de password: {}", e);
+            (StatusCode::INTERNAL_SERVER_ERROR, format!("Password verification error: {}", e))
+        })?;
     
     if !valid {
+        println!("❌ Contraseña incorrecta para: {}", payload.email);
         return Err((StatusCode::UNAUTHORIZED, "Invalid email or password".to_string()));
     }
+    
+    println!("✅ Contraseña correcta");
     
     // Generar token JWT
     let token = state
