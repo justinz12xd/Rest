@@ -15,13 +15,11 @@ pub struct PublicacionResponse {
 
 #[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]
 pub struct CreatePublicacionDto {
-    pub id_publicacion: Uuid,
     pub titulo: Option<String>,
     pub descripcion: Option<String>,
-    pub fecha_subida: Option<String>,
     pub estado: Option<String>,
-    pub id_usuario: Option<Uuid>,
-    pub id_animal: Option<Uuid>,
+    pub id_usuario: Uuid,
+    pub id_animal: Uuid,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]

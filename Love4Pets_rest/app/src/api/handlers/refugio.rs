@@ -220,9 +220,9 @@ pub async fn get_pending_animals(
     Ok(Json(response))
 }
 
-/// POST /refugio/adopt-animal/:id - Acoger animal en refugio
+/// PUT /refugio/adopt-animal/:id - Acoger animal en refugio
 #[utoipa::path(
-    post,
+    put,
     path = "/refugio/adopt-animal/{id}",
     params(
         ("id" = Uuid, Path, description = "ID del animal a acoger")

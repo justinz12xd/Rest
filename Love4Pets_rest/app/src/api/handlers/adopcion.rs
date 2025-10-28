@@ -102,6 +102,11 @@ pub async fn create_adopcion(
         estado: payload.estado,
         id_usuario: Some(payload.id_usuario),
         id_publicacion: Some(payload.id_publicacion),
+        nombre_solicitante: payload.nombre_solicitante,
+        email_solicitante: payload.email_solicitante,
+        telefono_solicitante: payload.telefono_solicitante,
+        direccion_solicitante: payload.direccion_solicitante,
+        mensaje: payload.mensaje,
     };
 
     let adopcion = state.adopcion_service.create(new_adopcion).await
@@ -124,11 +129,11 @@ pub async fn create_adopcion(
         estado: adopcion.estado,
         id_publicacion: adopcion.id_publicacion.unwrap_or_default(),
         id_usuario: adopcion.id_usuario.unwrap_or_default(),
-        nombre_solicitante: None,  // TODO: Agregar cuando se actualice el modelo
-        email_solicitante: None,
-        telefono_solicitante: None,
-        direccion_solicitante: None,
-        mensaje: None,
+        nombre_solicitante: adopcion.nombre_solicitante,
+        email_solicitante: adopcion.email_solicitante,
+        telefono_solicitante: adopcion.telefono_solicitante,
+        direccion_solicitante: adopcion.direccion_solicitante,
+        mensaje: adopcion.mensaje,
     };
 
     Ok(Json(response))
@@ -168,6 +173,11 @@ pub async fn update_adopcion(
         estado: payload.estado,
         id_usuario: payload.id_usuario,
         id_publicacion: payload.id_publicacion,
+        nombre_solicitante: payload.nombre_solicitante,
+        email_solicitante: payload.email_solicitante,
+        telefono_solicitante: payload.telefono_solicitante,
+        direccion_solicitante: payload.direccion_solicitante,
+        mensaje: payload.mensaje,
     };
 
     let adopcion = state.adopcion_service.update(id, update_adopcion).await
@@ -179,10 +189,12 @@ pub async fn update_adopcion(
         estado: adopcion.estado,
         id_publicacion: adopcion.id_publicacion.unwrap_or_default(),
         id_usuario: adopcion.id_usuario.unwrap_or_default(),
-        nombre_solicitante: None,  // TODO: Agregar cuando se actualice el modelo
-        email_solicitante: None,
-        telefono_solicitante: None,
-        direccion_solicitante: None,
+        nombre_solicitante: adopcion.nombre_solicitante,
+        email_solicitante: adopcion.email_solicitante,
+        telefono_solicitante: adopcion.telefono_solicitante,
+        direccion_solicitante: adopcion.direccion_solicitante,
+        mensaje: adopcion.mensaje,
+    };
         mensaje: None,
     };
 

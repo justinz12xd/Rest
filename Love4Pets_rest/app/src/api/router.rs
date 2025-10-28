@@ -182,7 +182,7 @@ fn protected_routes() -> Router<Arc<AppState>> {
             get(handlers::refugio::get_pending_animals)
         )
         .route("/refugio/adopt-animal/{id}",
-            axum::routing::post(handlers::refugio::adopt_animal)
+            axum::routing::put(handlers::refugio::adopt_animal) // ✅ Cambiado de POST a PUT
         )
         .route("/refugio/adoption-requests",
             get(handlers::refugio::get_adoption_requests)

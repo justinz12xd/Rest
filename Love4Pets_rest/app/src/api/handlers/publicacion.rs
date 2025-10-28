@@ -86,8 +86,8 @@ pub async fn create_publicacion(
         titulo: payload.titulo.unwrap_or_default(),
         descripcion: payload.descripcion.unwrap_or_default(),
         estado: payload.estado,
-        id_usuario: payload.id_usuario,
-        id_animal: payload.id_animal,
+        id_usuario: Some(payload.id_usuario),
+        id_animal: Some(payload.id_animal),
     };
 
     let publicacion = state.publicacion_service.create(new_publicacion).await
