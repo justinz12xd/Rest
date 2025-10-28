@@ -116,18 +116,32 @@ pub async fn register(
     State(state): State<Arc<AppState>>,
     Json(payload): Json<RegisterRequest>,
 ) -> Result<(StatusCode, Json<AuthResponse>), (StatusCode, String)> {
+    println!("📝 Register attempt for email: {}", payload.email);
+    
     // Verificar si el usuario ya existe
     match state.usuario_service.find_by_email(&payload.email).await {
-        Ok(_) => return Err((StatusCode::BAD_REQUEST, "User with this email already exists".to_string())),
+        Ok(_) => {
+            println!("❌ Usuario ya existe: {}", payload.email);
+            return Err((StatusCode::BAD_REQUEST, "User with this email already exists".to_string()));
+        }
         Err(e) if !matches!(e, application::error::AppError::NotFound(_)) => {
+            println!("❌ Database error checking user: {}", e);
             return Err((StatusCode::INTERNAL_SERVER_ERROR, format!("Database error: {}", e)));
         }
-        _ => {} // Usuario no encontrado, podemos continuar
+        _ => {
+            println!("✅ Email disponible: {}", payload.email);
+        } // Usuario no encontrado, podemos continuar
     }
     
+    println!("🔐 Hasheando contraseña...");
     // Hashear password con bcrypt
     let hashed_password = bcrypt::hash(&payload.password, bcrypt::DEFAULT_COST)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Password hashing error: {}", e)))?;
+        .map_err(|e| {
+            println!("❌ Error hasheando password: {}", e);
+            (StatusCode::INTERNAL_SERVER_ERROR, format!("Password hashing error: {}", e))
+        })?;
+    
+    println!("💾 Creando usuario en base de datos...");
     
     // Crear nuevo usuario
     let new_usuario = domain::models::usuario::NewUsuario {
@@ -144,7 +158,12 @@ pub async fn register(
         .usuario_service
         .create(new_usuario)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Failed to create user: {}", e)))?;
+        .map_err(|e| {
+            println!("❌ Error creando usuario: {}", e);
+            (StatusCode::INTERNAL_SERVER_ERROR, format!("Failed to create user: {}", e))
+        })?;
+    
+    println!("✅ Usuario creado exitosamente: {} (ID: {})", usuario.email, usuario.id_usuario);
     
     // Generar token JWT
     let token = state
