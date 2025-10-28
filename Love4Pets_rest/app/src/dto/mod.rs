@@ -14,3 +14,6 @@ pub mod donacion_dto;
 pub mod pago_dto;
 pub mod storage_dto;
 pub mod auth_dto;
+
+// Re-export auth_dto types
+pub use auth_dto::{LoginRequest, RegisterRequest, AuthResponse, UserInfo, UserRole};

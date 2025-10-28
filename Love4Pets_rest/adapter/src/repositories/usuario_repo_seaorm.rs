@@ -27,6 +27,8 @@ impl SeaOrmUsuarioRepository {
             telefono: m.telefono,
             direccion: m.direccion,
             fecha_registro: m.fecha_registro.map(|date| date.and_hms_opt(0, 0, 0).unwrap().and_utc()),
+            rol: m.rol,
+            id_refugio: m.id_refugio,
         }
     }
 }
@@ -48,6 +50,21 @@ impl UsuarioRepository for SeaOrmUsuarioRepository {
             .ok_or(AppError::NotFound("Usuario not found".to_string()))?;
         Ok(Self::from_model(m))
     }
+    
+    async fn find_by_email(&self, email: &str) -> Result<Usuario, AppError> {
+        use sea_orm::ColumnTrait;
+        use sea_orm::QueryFilter;
+        
+        let m = usuario_entity::Entity::find()
+            .filter(usuario_entity::Column::Email.eq(email))
+            .one(&self.db)
+            .await
+            .map_err(|e| AppError::DbError(e.to_string()))?
+            .ok_or_else(|| AppError::NotFound("Usuario not found".to_string()))?;
+        
+        Ok(Self::from_model(m))
+    }
+    
     async fn create(&self, new: NewUsuario) -> Result<Usuario, AppError> {
         let fecha_registro = Utc::now().date_naive();
         let active_model = usuario_entity::ActiveModel {
@@ -58,8 +75,8 @@ impl UsuarioRepository for SeaOrmUsuarioRepository {
             telefono: Set(new.telefono),
             direccion: Set(new.direccion),
             fecha_registro: Set(Some(fecha_registro)),
-            rol: Set(Some("normal".to_string())),
-            id_refugio: Set(None),
+            rol: Set(new.rol.or(Some("normal".to_string()))),
+            id_refugio: Set(new.id_refugio),
         };
         let res = active_model.insert(&self.db)
             .await

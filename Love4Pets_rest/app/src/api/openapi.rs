@@ -1,4 +1,5 @@
 use utoipa::OpenApi;
+use utoipa::openapi::security::{HttpAuthScheme, HttpBuilder, SecurityScheme};
 use crate::dto;
 use super::handlers;
 
@@ -204,6 +205,13 @@ use super::handlers;
             dto::storage_dto::BucketCreateRequest,
             dto::storage_dto::ErrorResponse,
             
+            // Schemas de Autenticación
+            dto::auth_dto::LoginRequest,
+            dto::auth_dto::RegisterRequest,
+            dto::auth_dto::AuthResponse,
+            dto::auth_dto::UserInfo,
+            dto::auth_dto::UserRole,
+            
             // Domain models
             domain::models::refugio::Refugio,
             domain::models::refugio::NewRefugio,
@@ -222,13 +230,14 @@ use super::handlers;
         (name = "publicaciones", description = "Publication management endpoints"),
         (name = "adopciones", description = "Adoption management endpoints"),
         (name = "refugios", description = "Shelter management endpoints"),
-        (name = "Autenticación", description = "Authentication endpoints - Login, Register, User info"),
+        (name = "auth", description = "Authentication endpoints - Login, Register, User info"),
         (name = "Gestión de Refugios", description = "Shelter management endpoints - Animals, Adoption requests"),
         (name = "seguimientos", description = "Tracking management endpoints"),
         (name = "donaciones", description = "Donation management endpoints"),
         (name = "pagos", description = "Payment management endpoints"),
         (name = "Storage", description = "File storage management endpoints")
     ),
+    modifiers(&SecurityAddon),
     info(
         title = "Love4Pets API", 
         version = "1.0",
@@ -236,3 +245,21 @@ use super::handlers;
     )
 )]
 pub struct ApiDoc;
+
+struct SecurityAddon;
+
+impl utoipa::Modify for SecurityAddon {
+    fn modify(&self, openapi: &mut utoipa::openapi::OpenApi) {
+        if let Some(components) = openapi.components.as_mut() {
+            components.add_security_scheme(
+                "bearer_auth",
+                SecurityScheme::Http(
+                    HttpBuilder::new()
+                        .scheme(HttpAuthScheme::Bearer)
+                        .bearer_format("JWT")
+                        .build()
+                ),
+            )
+        }
+    }
+}

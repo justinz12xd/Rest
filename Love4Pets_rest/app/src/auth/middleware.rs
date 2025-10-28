@@ -1,6 +1,6 @@
 use axum::{
     extract::{Request, State},
-    http::{HeaderMap, StatusCode},
+    http::StatusCode,
     middleware::Next,
     response::{IntoResponse, Response},
     Json,
@@ -17,7 +17,7 @@ pub struct AuthExtension(pub AuthUser);
 /// Middleware de autenticación JWT
 /// 
 /// Valida el token JWT en el header Authorization y agrega
-/// la información del usuario autenticado al request
+/// la información del usuario autenticado al request.
 pub async fn auth_middleware(
     State(state): State<Arc<AppState>>,
     mut request: Request,

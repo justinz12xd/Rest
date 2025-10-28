@@ -88,6 +88,8 @@ pub async fn create_usuario(
         contrasenia: payload.contrasenia,
         telefono: payload.telefono,
         direccion: payload.direccion,
+        rol: Some("normal".to_string()),
+        id_refugio: None,
     };
 
     let usuario = state.usuario_service.create(new_usuario).await

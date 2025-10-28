@@ -1,4 +1,4 @@
-use jsonwebtoken::{decode, DecodingKey, Validation, Algorithm};
+use jsonwebtoken::{decode, encode, DecodingKey, EncodingKey, Validation, Algorithm, Header};
 use base64::{Engine as _, engine::general_purpose};
 use super::claims::Claims;
 
@@ -22,6 +22,7 @@ pub enum JwtError {
 #[derive(Clone)]
 pub struct JwtValidator {
     decoding_key: DecodingKey,
+    encoding_key: EncodingKey,
     validation: Validation,
 }
 
@@ -33,6 +34,7 @@ impl JwtValidator {
             .map_err(|e| JwtError::InvalidToken(format!("Invalid base64 secret: {}", e)))?;
         
         let decoding_key = DecodingKey::from_secret(&secret_bytes);
+        let encoding_key = EncodingKey::from_secret(&secret_bytes);
         
         // Configurar validación
         let mut validation = Validation::new(Algorithm::HS256);
@@ -41,6 +43,7 @@ impl JwtValidator {
         
         Ok(Self {
             decoding_key,
+            encoding_key,
             validation,
         })
     }
@@ -58,6 +61,25 @@ impl JwtValidator {
         })?;
         
         Ok(token_data.claims)
+    }
+    
+    /// Crea un nuevo token JWT
+    pub fn create_token(&self, user_id: &str, email: Option<&str>, role: Option<&str>) -> Result<String, JwtError> {
+        let now = chrono::Utc::now().timestamp();
+        let expiration = now + 86400; // 24 horas
+        
+        let claims = Claims {
+            sub: user_id.to_string(),
+            email: email.map(|e| e.to_string()),
+            role: role.map(|r| r.to_string()),
+            exp: expiration,
+            iat: now,
+            iss: Some("love4pets-api".to_string()),
+            aud: Some("authenticated".to_string()),
+        };
+        
+        encode(&Header::default(), &claims, &self.encoding_key)
+            .map_err(|e| JwtError::InvalidToken(format!("Token creation failed: {}", e)))
     }
     
     /// Extrae el token del header Authorization

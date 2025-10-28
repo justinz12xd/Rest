@@ -22,6 +22,10 @@ impl UsuarioService {
         self.repo.find_by_id(id).await
     }
 
+    pub async fn find_by_email(&self, email: &str) -> Result<Usuario, AppError> {
+        self.repo.find_by_email(email).await
+    }
+
     pub async fn create(&self, new: NewUsuario) -> Result<Usuario, AppError> {
         // aquí iría validación de negocio
         self.repo.create(new).await

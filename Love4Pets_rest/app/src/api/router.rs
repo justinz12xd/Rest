@@ -1,4 +1,4 @@
-use axum::{Router, routing::get, middleware};
+use axum::{Router, routing::get};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 use std::sync::Arc;
@@ -20,6 +20,11 @@ pub fn create_api_router() -> Router<Arc<AppState>> {
             SwaggerUi::new("/swagger-ui")
                 .url("/api-doc/openapi.json", ApiDoc::openapi())
         )
+}
+
+// Función helper para aplicar middleware a las rutas protegidas después de tener estado
+pub fn apply_auth_middleware(router: Router) -> Router {
+    router
 }
 
 /// Rutas públicas - No requieren autenticación

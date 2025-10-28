@@ -80,7 +80,10 @@ pub async fn get_animal_by_id(
         (status = 201, description = "Animal created successfully", body = AnimalResponse),
         (status = 400, description = "Invalid input")
     ),
-    tag = "animales"
+    tag = "animales",
+    security(
+        ("bearer_auth" = [])
+    )
 )]
 pub async fn create_animal(
     State(state): State<Arc<AppState>>,
@@ -144,7 +147,10 @@ pub async fn create_animal(
         (status = 404, description = "Animal not found"),
         (status = 400, description = "Invalid input")
     ),
-    tag = "animales"
+    tag = "animales",
+    security(
+        ("bearer_auth" = [])
+    )
 )]
 pub async fn update_animal(
     State(state): State<Arc<AppState>>,
@@ -198,7 +204,10 @@ pub async fn update_animal(
         (status = 204, description = "Animal deleted successfully"),
         (status = 404, description = "Animal not found")
     ),
-    tag = "animales"
+    tag = "animales",
+    security(
+        ("bearer_auth" = [])
+    )
 )]
 pub async fn delete_animal(
     State(state): State<Arc<AppState>>,

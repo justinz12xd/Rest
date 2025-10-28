@@ -8,89 +8,150 @@ use std::sync::Arc;
 use utoipa::ToSchema;
 use crate::state::AppState;
 use crate::auth::AuthUser;
+use crate::dto::auth_dto::{
+    LoginRequest, RegisterRequest, AuthResponse, UserInfo, UserRole
+};
+use domain::models::NewUsuario;
+use uuid::Uuid;
 
-/// Request para validar token JWT de Supabase
-#[derive(Debug, Deserialize, ToSchema)]
-pub struct ValidateTokenRequest {
-    /// Token JWT obtenido de Supabase en el frontend
-    pub token: String,
-}
-
-/// Respuesta de autenticación
-#[derive(Debug, Serialize, ToSchema)]
-pub struct AuthResponse {
-    pub message: String,
-    pub user_id: String,
-    pub email: Option<String>,
-    pub role: Option<String>,
-}
-
-/// POST /auth/login - Valida el token de Supabase (el frontend ya hizo login)
+/// POST /auth/login - Login con email y password
 #[utoipa::path(
     post,
     path = "/auth/login",
-    request_body = ValidateTokenRequest,
+    request_body = LoginRequest,
     responses(
-        (status = 200, description = "Token validated successfully", body = AuthResponse),
-        (status = 401, description = "Invalid or expired token")
+        (status = 200, description = "Login successful", body = AuthResponse),
+        (status = 401, description = "Invalid credentials")
     ),
     tag = "auth"
 )]
 pub async fn login(
     State(state): State<Arc<AppState>>,
-    Json(payload): Json<ValidateTokenRequest>,
+    Json(payload): Json<LoginRequest>,
 ) -> Result<Json<AuthResponse>, (StatusCode, String)> {
-    // Validar el token JWT de Supabase
-    let claims = state
-        .jwt_validator
-        .validate_token(&payload.token)
-        .map_err(|e| (StatusCode::UNAUTHORIZED, format!("Invalid token: {}", e)))?;
+    // Buscar usuario por email
+    let usuario = state
+        .usuario_service
+        .find_by_email(&payload.email)
+        .await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Database error: {}", e)))?;
     
-    // Verificar expiración
-    if claims.is_expired() {
-        return Err((StatusCode::UNAUTHORIZED, "Token expired".to_string()));
+    // Verificar password con bcrypt
+    let valid = bcrypt::verify(&payload.password, &usuario.contrasenia)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Password verification error: {}", e)))?;
+    
+    if !valid {
+        return Err((StatusCode::UNAUTHORIZED, "Invalid email or password".to_string()));
     }
     
-    let auth_user: AuthUser = claims.into();
+    // Generar token JWT
+    let token = state
+        .jwt_validator
+        .create_token(
+            &usuario.id_usuario.to_string(), 
+            Some(&usuario.email), 
+            usuario.rol.as_deref()
+        )
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Token generation error: {}", e)))?;
+    
+    // Convertir rol
+    let role = match usuario.rol.as_deref() {
+        Some("admin") => UserRole::Admin,
+        Some("refugio") => UserRole::Refugio,
+        _ => UserRole::Normal,
+    };
     
     Ok(Json(AuthResponse {
-        message: "Token validated successfully".to_string(),
-        user_id: auth_user.id.to_string(),
-        email: auth_user.email,
-        role: auth_user.role,
+        user: UserInfo {
+            id_usuario: usuario.id_usuario,
+            nombre: usuario.nombre,
+            email: usuario.email,
+            rol: role,
+            telefono: usuario.telefono,
+            direccion: usuario.direccion,
+            fecha_registro: usuario.fecha_registro.map(|d| d.to_string()),
+            id_refugio: usuario.id_refugio,
+        },
+        token,
     }))
 }
 
-/// POST /auth/register - Valida el token del nuevo usuario (el frontend ya hizo registro en Supabase)
+/// POST /auth/register - Registro de nuevo usuario
 #[utoipa::path(
     post,
     path = "/auth/register",
-    request_body = ValidateTokenRequest,
+    request_body = RegisterRequest,
     responses(
-        (status = 201, description = "User registered and token validated", body = AuthResponse),
-        (status = 401, description = "Invalid or expired token")
+        (status = 201, description = "User registered successfully", body = AuthResponse),
+        (status = 400, description = "User already exists or validation error")
     ),
     tag = "auth"
 )]
 pub async fn register(
     State(state): State<Arc<AppState>>,
-    Json(payload): Json<ValidateTokenRequest>,
+    Json(payload): Json<RegisterRequest>,
 ) -> Result<(StatusCode, Json<AuthResponse>), (StatusCode, String)> {
-    // Validar el token JWT de Supabase
-    let claims = state
-        .jwt_validator
-        .validate_token(&payload.token)
-        .map_err(|e| (StatusCode::UNAUTHORIZED, format!("Invalid token: {}", e)))?;
+    // Verificar si el usuario ya existe
+    match state.usuario_service.find_by_email(&payload.email).await {
+        Ok(_) => return Err((StatusCode::BAD_REQUEST, "User with this email already exists".to_string())),
+        Err(e) if !matches!(e, application::error::AppError::NotFound(_)) => {
+            return Err((StatusCode::INTERNAL_SERVER_ERROR, format!("Database error: {}", e)));
+        }
+        _ => {} // Usuario no encontrado, podemos continuar
+    }
     
-    let auth_user: AuthUser = claims.into();
+    // Hashear password con bcrypt
+    let hashed_password = bcrypt::hash(&payload.password, bcrypt::DEFAULT_COST)
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Password hashing error: {}", e)))?;
+    
+    // Crear nuevo usuario
+    let new_usuario = domain::models::usuario::NewUsuario {
+        nombre: payload.nombre.clone(),
+        email: payload.email.clone(),
+        contrasenia: hashed_password,
+        telefono: payload.telefono.clone(),
+        direccion: payload.direccion.clone(),
+        rol: Some("normal".to_string()),
+        id_refugio: None,
+    };
+    
+    let usuario = state
+        .usuario_service
+        .create(new_usuario)
+        .await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Failed to create user: {}", e)))?;
+    
+    // Generar token JWT
+    let token = state
+        .jwt_validator
+        .create_token(
+            &usuario.id_usuario.to_string(), 
+            Some(&usuario.email), 
+            usuario.rol.as_deref()
+        )
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Token generation error: {}", e)))?;
+    
+    // Convertir rol
+    let role = match usuario.rol.as_deref() {
+        Some("admin") => UserRole::Admin,
+        Some("refugio") => UserRole::Refugio,
+        _ => UserRole::Normal,
+    };
     
     Ok((
         StatusCode::CREATED,
         Json(AuthResponse {
-            message: "User registered successfully".to_string(),
-            user_id: auth_user.id.to_string(),
-            email: auth_user.email,
-            role: auth_user.role,
+            user: UserInfo {
+                id_usuario: usuario.id_usuario,
+                nombre: usuario.nombre,
+                email: usuario.email,
+                rol: role,
+                telefono: usuario.telefono,
+                direccion: usuario.direccion,
+                fecha_registro: usuario.fecha_registro.map(|d| d.to_string()),
+                id_refugio: usuario.id_refugio,
+            },
+            token,
         }),
     ))
 }
@@ -102,7 +163,7 @@ pub async fn register(
     get,
     path = "/auth/me",
     responses(
-        (status = 200, description = "User information", body = AuthResponse),
+        (status = 200, description = "User information", body = UserInfo),
         (status = 401, description = "Not authenticated - missing or invalid token")
     ),
     tag = "auth",
@@ -112,13 +173,30 @@ pub async fn register(
 )]
 pub async fn me(
     Extension(user): Extension<AuthUser>,
-) -> Json<AuthResponse> {
-    Json(AuthResponse {
-        message: "Authenticated user information".to_string(),
-        user_id: user.id.to_string(),
-        email: user.email,
-        role: user.role,
-    })
+    State(state): State<Arc<AppState>>,
+) -> Result<Json<UserInfo>, (StatusCode, String)> {
+    // Buscar información completa del usuario
+    let usuario = state
+        .usuario_service
+        .find_by_id(user.id)
+        .await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("Database error: {}", e)))?;
+    
+    // Convertir rol
+    let role = match usuario.rol.as_deref() {
+        Some("admin") => UserRole::Admin,
+        Some("refugio") => UserRole::Refugio,
+        _ => UserRole::Normal,
+    };
+    
+    Ok(Json(UserInfo {
+        id_usuario: usuario.id_usuario,
+        nombre: usuario.nombre,
+        email: usuario.email,
+        rol: role,
+        telefono: usuario.telefono,
+        direccion: usuario.direccion,
+        fecha_registro: usuario.fecha_registro.map(|d| d.to_string()),
+        id_refugio: usuario.id_refugio,
+    }))
 }
-
-

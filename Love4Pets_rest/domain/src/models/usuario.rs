@@ -13,6 +13,8 @@ pub struct Usuario {
     pub telefono: Option<String>,
     pub direccion: Option<String>,
     pub fecha_registro: Option<DateTime<Utc>>,
+    pub rol: Option<String>,
+    pub id_refugio: Option<Uuid>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]
@@ -22,6 +24,8 @@ pub struct NewUsuario {
     pub contrasenia: String,
     pub telefono: Option<String>,
     pub direccion: Option<String>,
+    pub rol: Option<String>,
+    pub id_refugio: Option<Uuid>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, ToSchema)]
