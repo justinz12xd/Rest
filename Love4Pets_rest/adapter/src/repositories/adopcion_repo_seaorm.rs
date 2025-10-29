@@ -24,6 +24,11 @@ impl SeaOrmAdopcionRepository {
             estado: m.estado,
             id_publicacion: m.id_publicacion,
             id_usuario: m.id_usuario,
+            nombre_solicitante: m.nombre_solicitante,
+            email_solicitante: m.email_solicitante,
+            telefono_solicitante: m.telefono_solicitante,
+            direccion_solicitante: m.direccion_solicitante,
+            mensaje: m.mensaje,
         }
     }
 }

@@ -1,5 +1,7 @@
 use axum::{Router, http::Method, middleware, extract::{Request, State}, middleware::Next};
 use tower_http::cors::{CorsLayer, Any};
+use tower_http::trace::{TraceLayer, DefaultMakeSpan, DefaultOnResponse};
+use tower_http::LatencyUnit;
 use std::sync::Arc;
 
 use crate::state::AppState;
@@ -15,6 +17,15 @@ pub fn create_app(state: Arc<AppState>) -> Router {
         ))
         .with_state(state)
         .layer(create_cors_layer())
+        .layer(
+            TraceLayer::new_for_http()
+                .make_span_with(DefaultMakeSpan::new().include_headers(false))
+                .on_response(
+                    DefaultOnResponse::new()
+                        .include_headers(false)
+                        .latency_unit(LatencyUnit::Millis)
+                )
+        )
 }
 
 /// Middleware condicional que solo aplica autenticación a rutas protegidas

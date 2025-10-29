@@ -195,8 +195,6 @@ pub async fn update_adopcion(
         direccion_solicitante: adopcion.direccion_solicitante,
         mensaje: adopcion.mensaje,
     };
-        mensaje: None,
-    };
 
     Ok(Json(response))
 }
