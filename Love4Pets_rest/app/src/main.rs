@@ -23,7 +23,7 @@ mod dto {
     pub mod auth_dto;
     
     // Re-export auth_dto types for convenience
-    pub use auth_dto::{LoginRequest, RegisterRequest, AuthResponse, UserInfo, UserRole};
+    
 }
 
 use anyhow::Result;
@@ -43,7 +43,16 @@ async fn main() -> Result<()> {
     
     // Crear repositorios y servicios
     let repositories = database::create_repositories(db.clone());
-    let app_state = database::create_services(repositories, config.supabase.clone(), config.webhook_url.clone(), config.websocket_url.clone(), db);
+    let app_state = database::create_services(
+        repositories,
+        config.supabase.clone(),
+        config.webhook_url.clone(),
+        config.websocket_url.clone(),
+        config.n8n_adoption_pending_url.clone(),
+        config.n8n_adoption_accepted_url.clone(),
+        config.n8n_adoption_rejected_url.clone(),
+        db
+    );
     
     // Crear aplicación con rutas y middleware
     let app = server::create_app(app_state);

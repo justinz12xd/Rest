@@ -425,6 +425,55 @@ pub async fn accept_adoption(
         "Adopción sin publicación".to_string(),
     ))?;
 
+    // Enviar notificación a n8n para email de aceptación (no bloqueante)
+    let n8n_webhook_client = state.webhook_client.clone();
+    let adopcion_for_n8n = updated_adopcion.clone();
+    let publicacion_service = state.publicacion_service.clone();
+    let animal_service = state.animal_service.clone();
+    tokio::spawn(async move {
+        // Obtener datos de la publicación para extraer animal y refugio
+        let animal_name = "Mascota".to_string();
+        let mut animal_id = "".to_string();
+        let mut shelter_id = "".to_string();
+        
+        if let Some(pub_id) = adopcion_for_n8n.id_publicacion {
+            if let Ok(Some(publicacion)) = publicacion_service.get(pub_id).await {
+                if let Some(animal_uuid) = publicacion.id_animal {
+                    animal_id = animal_uuid.to_string();
+                    // Obtener el refugio del animal
+                    if let Ok(Some(animal)) = animal_service.get(animal_uuid).await {
+                        if let Some(shelter_uuid) = animal.id_refugio {
+                            shelter_id = shelter_uuid.to_string();
+                        }
+                    }
+                }
+            }
+        }
+        
+        let payload = serde_json::json!({
+            "adopter": {
+                "name": adopcion_for_n8n.nombre_solicitante.clone().unwrap_or_else(|| "Usuario".to_string()),
+                "email": adopcion_for_n8n.email_solicitante.clone().unwrap_or_default(),
+                "phone": adopcion_for_n8n.telefono_solicitante.clone().unwrap_or_default(),
+                "message": adopcion_for_n8n.mensaje.clone().unwrap_or_default()
+            },
+            "adoption": {
+                "id": adopcion_for_n8n.id_adopcion.to_string(),
+                "estado": "aprobada"
+            },
+            "animal": {
+                "name": animal_name,
+                "id": animal_id
+            },
+            "shelter": {
+                "id": shelter_id
+            },
+            "timestamp": chrono::Utc::now().to_rfc3339()
+        });
+        
+        let _ = n8n_webhook_client.notify_adoption_status_to_n8n(payload, "aprobada").await;
+    });
+
     Ok(Json(AdopcionResponse {
         id_adopcion: updated_adopcion.id_adopcion,
         id_usuario,
@@ -490,6 +539,55 @@ pub async fn reject_adoption(
         StatusCode::INTERNAL_SERVER_ERROR,
         "Adopción sin publicación".to_string(),
     ))?;
+
+    // Enviar notificación a n8n para email de rechazo (no bloqueante)
+    let n8n_webhook_client = state.webhook_client.clone();
+    let adopcion_for_n8n = updated_adopcion.clone();
+    let publicacion_service = state.publicacion_service.clone();
+    let animal_service = state.animal_service.clone();
+    tokio::spawn(async move {
+        // Obtener datos de la publicación para extraer animal y refugio
+        let animal_name = "Mascota".to_string();
+        let mut animal_id = "".to_string();
+        let mut shelter_id = "".to_string();
+        
+        if let Some(pub_id) = adopcion_for_n8n.id_publicacion {
+            if let Ok(Some(publicacion)) = publicacion_service.get(pub_id).await {
+                if let Some(animal_uuid) = publicacion.id_animal {
+                    animal_id = animal_uuid.to_string();
+                    // Obtener el refugio del animal
+                    if let Ok(Some(animal)) = animal_service.get(animal_uuid).await {
+                        if let Some(shelter_uuid) = animal.id_refugio {
+                            shelter_id = shelter_uuid.to_string();
+                        }
+                    }
+                }
+            }
+        }
+        
+        let payload = serde_json::json!({
+            "adopter": {
+                "name": adopcion_for_n8n.nombre_solicitante.clone().unwrap_or_else(|| "Usuario".to_string()),
+                "email": adopcion_for_n8n.email_solicitante.clone().unwrap_or_default(),
+                "phone": adopcion_for_n8n.telefono_solicitante.clone().unwrap_or_default(),
+                "message": adopcion_for_n8n.mensaje.clone().unwrap_or_default()
+            },
+            "adoption": {
+                "id": adopcion_for_n8n.id_adopcion.to_string(),
+                "estado": "rechazada"
+            },
+            "animal": {
+                "name": animal_name,
+                "id": animal_id
+            },
+            "shelter": {
+                "id": shelter_id
+            },
+            "timestamp": chrono::Utc::now().to_rfc3339()
+        });
+        
+        let _ = n8n_webhook_client.notify_adoption_status_to_n8n(payload, "rechazada").await;
+    });
 
     Ok(Json(AdopcionResponse {
         id_adopcion: updated_adopcion.id_adopcion,

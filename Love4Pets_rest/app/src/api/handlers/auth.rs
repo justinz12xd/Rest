@@ -3,16 +3,12 @@ use axum::{
     http::StatusCode,
     Json,
 };
-use serde::{Deserialize, Serialize};
 use std::sync::Arc;
-use utoipa::ToSchema;
 use crate::state::AppState;
 use crate::auth::AuthUser;
 use crate::dto::auth_dto::{
     LoginRequest, RegisterRequest, AuthResponse, UserInfo, UserRole
 };
-use domain::models::NewUsuario;
-use uuid::Uuid;
 
 /// POST /auth/login - Login con email y password
 #[utoipa::path(

@@ -119,10 +119,24 @@ pub struct RepositoryContainer {
 }
 
 /// Crea todos los servicios a partir de los repositorios
-pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConfig, webhook_url: Option<String>, websocket_url: Option<String>, db: DatabaseConnection) -> Arc<AppState> {
+pub fn create_services(
+    repos: RepositoryContainer,
+    supabase_config: SupabaseConfig,
+    webhook_url: Option<String>,
+    websocket_url: Option<String>,
+    n8n_adoption_pending_url: Option<String>,
+    n8n_adoption_accepted_url: Option<String>,
+    n8n_adoption_rejected_url: Option<String>,
+    db: DatabaseConnection
+) -> Arc<AppState> {
     let storage_service = SupabaseStorageService::new(supabase_config.clone());
     let stripe_client = crate::infrastructure::stripe_client::StripeClient::new();
-    let webhook_client = crate::infrastructure::webhook::WebhookClient::new(webhook_url);
+    let webhook_client = crate::infrastructure::webhook::WebhookClient::new(
+        webhook_url,
+        n8n_adoption_pending_url.clone(),
+        n8n_adoption_accepted_url.clone(),
+        n8n_adoption_rejected_url.clone(),
+    );
     let websocket_notifier = WebSocketNotifier::new(websocket_url);
     
     // Log WebSocket configuration status
@@ -130,6 +144,32 @@ pub fn create_services(repos: RepositoryContainer, supabase_config: SupabaseConf
         println!("🔌 WebSocket notifications enabled");
     } else {
         println!("⚠️  WebSocket notifications disabled (WEBSOCKET_URL not set)");
+    }
+    
+    // Log n8n configuration status
+    let n8n_enabled = n8n_adoption_pending_url.is_some() 
+        || n8n_adoption_accepted_url.is_some() 
+        || n8n_adoption_rejected_url.is_some();
+        
+    if n8n_enabled {
+        println!("\n📧 n8n Email Automation Status:");
+        if n8n_adoption_pending_url.is_some() {
+            println!("  ✅ PENDING notifications enabled");
+        } else {
+            println!("  ❌ PENDING notifications disabled (N8N_ADOPTION_PENDING_URL not set)");
+        }
+        if n8n_adoption_accepted_url.is_some() {
+            println!("  ✅ ACCEPTED notifications enabled");
+        } else {
+            println!("  ❌ ACCEPTED notifications disabled (N8N_ADOPTION_ACCEPTED_URL not set)");
+        }
+        if n8n_adoption_rejected_url.is_some() {
+            println!("  ✅ REJECTED notifications enabled");
+        } else {
+            println!("  ❌ REJECTED notifications disabled (N8N_ADOPTION_REJECTED_URL not set)");
+        }
+    } else {
+        println!("⚠️  n8n email automation completely disabled (no N8N URLs set)");
     }
     
     // Crear validador JWT

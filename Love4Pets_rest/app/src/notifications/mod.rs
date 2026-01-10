@@ -4,4 +4,3 @@ pub mod helpers;
 
 pub use websocket_client::WebSocketNotifier;
 pub use event_types::*;
-pub use helpers::*;

@@ -6,7 +6,6 @@ use std::sync::Arc;
 use super::handlers;
 use crate::state::AppState;
 use crate::api::openapi::ApiDoc;
-use crate::auth::middleware::auth_middleware;
 
 /// Crea el router principal con todas las rutas de la API
 pub fn create_api_router() -> Router<Arc<AppState>> {

@@ -8,13 +8,24 @@ use tracing::{info, error};
 pub struct WebhookClient {
     client: Client,
     webhook_url: Option<String>,
+    n8n_adoption_pending_url: Option<String>,
+    n8n_adoption_accepted_url: Option<String>,
+    n8n_adoption_rejected_url: Option<String>,
 }
 
 impl WebhookClient {
-    pub fn new(webhook_url: Option<String>) -> Self {
+    pub fn new(
+        webhook_url: Option<String>,
+        n8n_adoption_pending_url: Option<String>,
+        n8n_adoption_accepted_url: Option<String>,
+        n8n_adoption_rejected_url: Option<String>,
+    ) -> Self {
         Self {
             client: Client::new(),
             webhook_url,
+            n8n_adoption_pending_url,
+            n8n_adoption_accepted_url,
+            n8n_adoption_rejected_url,
         }
     }
 
@@ -129,5 +140,88 @@ impl WebhookClient {
             }),
             target
         ).await
+    }
+    /// Notifica la creación de una adopción (estado: pending/en revisión)
+    pub async fn notify_adoption_to_n8n(
+        &self,
+        adopcion_data: Value,
+    ) -> Result<()> {
+        if let Some(n8n_url) = &self.n8n_adoption_pending_url {
+            info!("Enviando adopción PENDING a n8n: {}", n8n_url);
+
+            let response = self.client
+                .post(n8n_url)
+                .header("Content-Type", "application/json")
+                .json(&adopcion_data)
+                .timeout(std::time::Duration::from_secs(10))
+                .send()
+                .await;
+
+            match response {
+                Ok(resp) if resp.status().is_success() => {
+                    info!("✅ n8n webhook PENDING enviado exitosamente");
+                }
+                Ok(resp) => {
+                    error!("❌ n8n PENDING respondió con error: {}", resp.status());
+                }
+                Err(e) => {
+                    error!("❌ Error enviando webhook PENDING a n8n: {}", e);
+                }
+            }
+        } else {
+            info!("⚠️  n8n PENDING webhook URL no configurada (N8N_ADOPTION_PENDING_URL)");
+        }
+
+        Ok(())
+    }
+
+    /// Envía notificación a n8n cuando cambia el estado de una adopción (aceptada/rechazada)
+    pub async fn notify_adoption_status_to_n8n(
+        &self,
+        adopcion_data: Value,
+        status: &str,
+    ) -> Result<()> {
+        // Seleccionar la URL correcta según el estado
+        let webhook_url = match status {
+            "aprobada" => self.n8n_adoption_accepted_url.as_ref(),
+            "rechazada" => self.n8n_adoption_rejected_url.as_ref(),
+            _ => {
+                info!("⚠️  Estado '{}' no requiere notificación a n8n", status);
+                return Ok(());
+            }
+        };
+
+        if let Some(url) = webhook_url {
+            info!("📧 Enviando adopción {} a n8n: {}", status.to_uppercase(), url);
+
+            let response = self.client
+                .post(url)
+                .header("Content-Type", "application/json")
+                .json(&adopcion_data)
+                .timeout(std::time::Duration::from_secs(10))
+                .send()
+                .await;
+
+            match response {
+                Ok(resp) if resp.status().is_success() => {
+                    info!("✅ n8n webhook {} enviado exitosamente", status.to_uppercase());
+                }
+                Ok(resp) => {
+                    error!("❌ n8n {} respondió con error: {}", status.to_uppercase(), resp.status());
+                }
+                Err(e) => {
+                    error!("❌ Error enviando webhook {} a n8n: {}", status.to_uppercase(), e);
+                }
+            }
+        } else {
+            let env_var = if status == "aprobada" {
+                "N8N_ADOPTION_ACCEPTED_URL"
+            } else {
+                "N8N_ADOPTION_REJECTED_URL"
+            };
+            info!("⚠️  n8n {} webhook URL no configurada ({})", status.to_uppercase(), env_var);
+        }
+
+        Ok(())
     }
 }

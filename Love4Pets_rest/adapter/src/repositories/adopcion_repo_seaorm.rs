@@ -59,11 +59,11 @@ impl AdopcionRepository for SeaOrmAdopcionRepository {
             estado: Set(new_adopcion.estado),
             id_publicacion: Set(new_adopcion.id_publicacion),
             id_usuario: Set(new_adopcion.id_usuario),
-            nombre_solicitante: Set(None),
-            email_solicitante: Set(None),
-            telefono_solicitante: Set(None),
-            direccion_solicitante: Set(None),
-            mensaje: Set(None),
+            nombre_solicitante: Set(new_adopcion.nombre_solicitante),
+            email_solicitante: Set(new_adopcion.email_solicitante),
+            telefono_solicitante: Set(new_adopcion.telefono_solicitante),
+            direccion_solicitante: Set(new_adopcion.direccion_solicitante),
+            mensaje: Set(new_adopcion.mensaje),
         };
 
         let res = adopcion_active

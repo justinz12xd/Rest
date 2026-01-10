@@ -10,6 +10,9 @@ pub struct AppConfig {
     pub supabase: SupabaseConfig,
     pub webhook_url: Option<String>,
     pub websocket_url: Option<String>,
+    pub n8n_adoption_pending_url: Option<String>,
+    pub n8n_adoption_accepted_url: Option<String>,
+    pub n8n_adoption_rejected_url: Option<String>,
 }
 
 /// Configuración específica para Supabase
@@ -59,6 +62,11 @@ impl AppConfig {
         // URL del servidor WebSocket para notificaciones en tiempo real (opcional)
         let websocket_url = std::env::var("WEBSOCKET_URL").ok();
         
+        // URLs de webhooks de n8n para automatización de emails (opcional)
+        let n8n_adoption_pending_url = std::env::var("N8N_ADOPTION_PENDING_URL").ok();
+        let n8n_adoption_accepted_url = std::env::var("N8N_ADOPTION_ACCEPTED_URL").ok();
+        let n8n_adoption_rejected_url = std::env::var("N8N_ADOPTION_REJECTED_URL").ok();
+        
         Ok(Self {
             database_url,
             host,
@@ -66,6 +74,9 @@ impl AppConfig {
             supabase: supabase_config,
             webhook_url,
             websocket_url,
+            n8n_adoption_pending_url,
+            n8n_adoption_accepted_url,
+            n8n_adoption_rejected_url,
         })
     }
     
