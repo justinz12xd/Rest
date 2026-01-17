@@ -127,6 +127,7 @@ pub fn create_services(
     n8n_adoption_pending_url: Option<String>,
     n8n_adoption_accepted_url: Option<String>,
     n8n_adoption_rejected_url: Option<String>,
+    payments_service_url: Option<String>,
     db: DatabaseConnection
 ) -> Arc<AppState> {
     let storage_service = SupabaseStorageService::new(supabase_config.clone());
@@ -136,6 +137,7 @@ pub fn create_services(
         n8n_adoption_pending_url.clone(),
         n8n_adoption_accepted_url.clone(),
         n8n_adoption_rejected_url.clone(),
+        payments_service_url.clone(),
     );
     let websocket_notifier = WebSocketNotifier::new(websocket_url);
     
@@ -170,6 +172,13 @@ pub fn create_services(
         }
     } else {
         println!("⚠️  n8n email automation completely disabled (no N8N URLs set)");
+    }
+    
+    // Log B2B webhooks configuration status
+    if payments_service_url.is_some() {
+        println!("🤝 B2B Partner webhooks enabled (via Payments Service)");
+    } else {
+        println!("⚠️  B2B Partner webhooks disabled (PAYMENTS_SERVICE_URL not set)");
     }
     
     // Crear validador JWT

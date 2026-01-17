@@ -128,11 +128,14 @@ pub async fn create_adopcion(
     let adopcion_for_n8n = adopcion.clone();
     let publicacion_service = state.publicacion_service.clone();
     let animal_service = state.animal_service.clone();
+    let refugio_service = state.refugio_service.clone();
     tokio::spawn(async move {
         // Obtener datos de la publicación para extraer animal y refugio
         let mut animal_name = "Mascota".to_string();
         let mut animal_id = "".to_string();
+        let mut animal_species: Option<String> = None;
         let mut shelter_id = "".to_string();
+        let mut shelter_name: Option<String> = None;
         
         if let Some(pub_id) = adopcion_for_n8n.id_publicacion {
             if let Ok(Some(publicacion)) = publicacion_service.get(pub_id).await {
@@ -145,6 +148,10 @@ pub async fn create_adopcion(
                         // Obtener el refugio del animal
                         if let Some(shelter_uuid) = animal.id_refugio {
                             shelter_id = shelter_uuid.to_string();
+                            // Obtener nombre del refugio
+                            if let Ok(refugio) = refugio_service.find_by_id(shelter_uuid).await {
+                                shelter_name = Some(refugio.nombre.clone());
+                            }
                         }
                     }
                 }
@@ -163,16 +170,35 @@ pub async fn create_adopcion(
                 "estado": adopcion_for_n8n.estado.clone().unwrap_or_else(|| "pendiente".to_string())
             },
             "animal": {
-                "name": animal_name,
-                "id": animal_id
+                "name": animal_name.clone(),
+                "id": animal_id.clone()
             },
             "shelter": {
-                "id": shelter_id
+                "id": shelter_id.clone()
             },
             "timestamp": chrono::Utc::now().to_rfc3339()
         });
         
         let _ = n8n_webhook_client.notify_adoption_to_n8n(payload).await;
+        
+        // === NUEVO: Notificar a partners B2B via Payments Service ===
+        let adopter_name = adopcion_for_n8n.nombre_solicitante.clone().unwrap_or_else(|| "Usuario".to_string());
+        let adopter_email = adopcion_for_n8n.email_solicitante.clone().unwrap_or_default();
+        let adopter_phone = adopcion_for_n8n.telefono_solicitante.clone();
+        let adopter_message = adopcion_for_n8n.mensaje.clone();
+        
+        let _ = n8n_webhook_client.notify_adoption_to_partners(
+            &adopcion_for_n8n.id_adopcion.to_string(),
+            &adopter_name,
+            &adopter_email,
+            adopter_phone.as_deref(),
+            adopter_message.as_deref(),
+            &animal_id,
+            &animal_name,
+            animal_species.as_deref(),
+            &shelter_id,
+            shelter_name.as_deref(),
+        ).await;
     });
 
     let response = AdopcionResponse {

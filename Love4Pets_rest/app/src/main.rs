@@ -51,6 +51,7 @@ async fn main() -> Result<()> {
         config.n8n_adoption_pending_url.clone(),
         config.n8n_adoption_accepted_url.clone(),
         config.n8n_adoption_rejected_url.clone(),
+        config.payments_service_url.clone(),
         db
     );
     

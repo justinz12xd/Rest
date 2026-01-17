@@ -13,6 +13,8 @@ pub struct AppConfig {
     pub n8n_adoption_pending_url: Option<String>,
     pub n8n_adoption_accepted_url: Option<String>,
     pub n8n_adoption_rejected_url: Option<String>,
+    /// URL del servicio de pagos para webhooks B2B (ej: http://localhost:8001)
+    pub payments_service_url: Option<String>,
 }
 
 /// Configuración específica para Supabase
@@ -67,6 +69,9 @@ impl AppConfig {
         let n8n_adoption_accepted_url = std::env::var("N8N_ADOPTION_ACCEPTED_URL").ok();
         let n8n_adoption_rejected_url = std::env::var("N8N_ADOPTION_REJECTED_URL").ok();
         
+        // URL del servicio de pagos para webhooks B2B (opcional)
+        let payments_service_url = std::env::var("PAYMENTS_SERVICE_URL").ok();
+        
         Ok(Self {
             database_url,
             host,
@@ -77,6 +82,7 @@ impl AppConfig {
             n8n_adoption_pending_url,
             n8n_adoption_accepted_url,
             n8n_adoption_rejected_url,
+            payments_service_url,
         })
     }
     
