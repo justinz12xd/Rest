@@ -127,6 +127,45 @@ pub async fn create_adopcion(
     let adopcion = state.adopcion_service.create(new_adopcion).await
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
+    // ✅ ACTUALIZAR ESTADO DEL ANIMAL A "en_proceso" cuando se crea la adopción
+    // Obtener el id_animal de la publicación o directamente del payload
+    let animal_id_to_update = if let Some(animal_id) = payload.id_animal {
+        Some(animal_id)
+    } else if let Some(pub_id) = adopcion.id_publicacion {
+        // Obtener id_animal desde la publicación
+        match state.publicacion_service.get(pub_id).await {
+            Ok(Some(publicacion)) => publicacion.id_animal,
+            _ => None
+        }
+    } else {
+        None
+    };
+
+    // Actualizar el estado del animal si se encontró el ID
+    if let Some(animal_id) = animal_id_to_update {
+        use domain::models::animal::UpdateAnimal;
+        
+        let update_animal = UpdateAnimal {
+            nombre: None,
+            id_especie: None,
+            edad: None,
+            estado: None,
+            descripcion: None,
+            fotos: None,
+            estado_adopcion: Some("en_proceso".to_string()), // ⭐ Cambiar a "en_proceso"
+            id_refugio: None,
+        };
+        
+        match state.animal_service.update(animal_id, update_animal).await {
+            Ok(_) => {
+                tracing::info!("✅ Animal {} marcado como 'en_proceso' tras crear adopción", animal_id);
+            }
+            Err(e) => {
+                tracing::error!("❌ Error al actualizar estado del animal {}: {}", animal_id, e);
+            }
+        }
+    }
+
     // Enviar notificación webhook al servicio WebSocket (no bloqueante)
     let webhook_client = state.webhook_client.clone();
     let adopcion_clone = adopcion.clone();
