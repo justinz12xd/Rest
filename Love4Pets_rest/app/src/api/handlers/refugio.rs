@@ -317,24 +317,17 @@ pub async fn get_adoption_requests(
 
     let response: Vec<AdopcionResponse> = adopciones
         .into_iter()
-        .filter_map(|a| {
-            // Solo incluir adopciones con id_usuario e id_publicacion válidos
-            if let (Some(id_usuario), Some(id_publicacion)) = (a.id_usuario, a.id_publicacion) {
-                Some(AdopcionResponse {
-                    id_adopcion: a.id_adopcion,
-                    id_usuario,
-                    id_publicacion,
-                    fecha_adopcion: a.fecha_adopcion.map(|d| d.to_string()),
-                    estado: a.estado,
-                    nombre_solicitante: a.nombre_solicitante,
-                    email_solicitante: a.email_solicitante,
-                    telefono_solicitante: a.telefono_solicitante,
-                    direccion_solicitante: a.direccion_solicitante,
-                    mensaje: a.mensaje,
-                })
-            } else {
-                None
-            }
+        .map(|a| AdopcionResponse {
+            id_adopcion: a.id_adopcion,
+            id_usuario: a.id_usuario,
+            id_publicacion: a.id_publicacion,
+            fecha_adopcion: a.fecha_adopcion.map(|d| d.to_string()),
+            estado: a.estado,
+            nombre_solicitante: a.nombre_solicitante,
+            email_solicitante: a.email_solicitante,
+            telefono_solicitante: a.telefono_solicitante,
+            direccion_solicitante: a.direccion_solicitante,
+            mensaje: a.mensaje,
         })
         .collect();
 
@@ -372,10 +365,7 @@ pub async fn accept_adoption(
             "Adopción no encontrada".to_string(),
         ))?;
 
-    let id_publicacion = adopcion_entity.id_publicacion.ok_or_else(|| json_error(
-        StatusCode::BAD_REQUEST,
-        "Adopción sin publicación asociada".to_string(),
-    ))?;
+    let id_publicacion_for_animal = adopcion_entity.id_publicacion;
 
     // Actualizar estado de la adopción
     let mut adopcion_active: adopcion::ActiveModel = adopcion_entity.clone().into();
@@ -389,41 +379,37 @@ pub async fn accept_adoption(
             format!("Error actualizando adopción: {}", e),
         ))?;
 
-    // Buscar el animal asociado a través de la publicación
-    let publicacion_entity = Publicacion::find_by_id(id_publicacion)
-        .one(&state.db)
-        .await
-        .map_err(|e| json_error(
-            StatusCode::INTERNAL_SERVER_ERROR,
-            format!("Error buscando publicación: {}", e),
-        ))?;
+    // Buscar el animal asociado a través de la publicación (si existe)
+    if let Some(id_publicacion) = id_publicacion_for_animal {
+        let publicacion_entity = Publicacion::find_by_id(id_publicacion)
+            .one(&state.db)
+            .await
+            .map_err(|e| json_error(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                format!("Error buscando publicación: {}", e),
+            ))?;
 
-    if let Some(pub_entity) = publicacion_entity {
-        if let Some(id_animal) = pub_entity.id_animal {
-            // Actualizar el animal como adoptado
-            if let Some(animal_entity) = Animal::find_by_id(id_animal)
-                .one(&state.db)
-                .await
-                .map_err(|e| json_error(
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    format!("Error buscando animal: {}", e),
-                ))?
-            {
-                let mut animal_active: animal::ActiveModel = animal_entity.into();
-                animal_active.estado_adopcion = Set(Some("adoptado".to_string()));
-                let _ = animal_active.update(&state.db).await;
+        if let Some(pub_entity) = publicacion_entity {
+            if let Some(id_animal) = pub_entity.id_animal {
+                // Actualizar el animal como adoptado
+                if let Some(animal_entity) = Animal::find_by_id(id_animal)
+                    .one(&state.db)
+                    .await
+                    .map_err(|e| json_error(
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                        format!("Error buscando animal: {}", e),
+                    ))?
+                {
+                    let mut animal_active: animal::ActiveModel = animal_entity.into();
+                    animal_active.estado_adopcion = Set(Some("adoptado".to_string()));
+                    let _ = animal_active.update(&state.db).await;
+                }
             }
         }
     }
 
-    let id_usuario = updated_adopcion.id_usuario.ok_or_else(|| json_error(
-        StatusCode::INTERNAL_SERVER_ERROR,
-        "Adopción sin usuario".to_string(),
-    ))?;
-    let id_publicacion = updated_adopcion.id_publicacion.ok_or_else(|| json_error(
-        StatusCode::INTERNAL_SERVER_ERROR,
-        "Adopción sin publicación".to_string(),
-    ))?;
+    let id_usuario = updated_adopcion.id_usuario;
+    let id_publicacion = updated_adopcion.id_publicacion;
 
     // Enviar notificación a n8n para email de aceptación (no bloqueante)
     let n8n_webhook_client = state.webhook_client.clone();
@@ -531,14 +517,8 @@ pub async fn reject_adoption(
             format!("Error actualizando adopción: {}", e),
         ))?;
 
-    let id_usuario = updated_adopcion.id_usuario.ok_or_else(|| json_error(
-        StatusCode::INTERNAL_SERVER_ERROR,
-        "Adopción sin usuario".to_string(),
-    ))?;
-    let id_publicacion = updated_adopcion.id_publicacion.ok_or_else(|| json_error(
-        StatusCode::INTERNAL_SERVER_ERROR,
-        "Adopción sin publicación".to_string(),
-    ))?;
+    let id_usuario = updated_adopcion.id_usuario;
+    let id_publicacion = updated_adopcion.id_publicacion;
 
     // Enviar notificación a n8n para email de rechazo (no bloqueante)
     let n8n_webhook_client = state.webhook_client.clone();

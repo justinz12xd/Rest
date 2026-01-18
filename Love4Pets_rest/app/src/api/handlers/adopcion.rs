@@ -25,13 +25,13 @@ pub async fn list_adopciones(
         id_adopcion: a.id_adopcion,
         fecha_adopcion: a.fecha_adopcion.map(|dt| dt.to_rfc3339()),
         estado: a.estado,
-        id_publicacion: a.id_publicacion.unwrap_or_default(),
-        id_usuario: a.id_usuario.unwrap_or_default(),
-        nombre_solicitante: None,  // TODO: Agregar cuando se actualice el modelo
-        email_solicitante: None,
-        telefono_solicitante: None,
-        direccion_solicitante: None,
-        mensaje: None,
+        id_publicacion: a.id_publicacion,
+        id_usuario: a.id_usuario,
+        nombre_solicitante: a.nombre_solicitante,
+        email_solicitante: a.email_solicitante,
+        telefono_solicitante: a.telefono_solicitante,
+        direccion_solicitante: a.direccion_solicitante,
+        mensaje: a.mensaje,
     }).collect();
     
     Ok(Json(response))
@@ -61,13 +61,13 @@ pub async fn get_adopcion_by_id(
         id_adopcion: adopcion.id_adopcion,
         fecha_adopcion: adopcion.fecha_adopcion.map(|dt| dt.to_rfc3339()),
         estado: adopcion.estado,
-        id_publicacion: adopcion.id_publicacion.unwrap_or_default(),
-        id_usuario: adopcion.id_usuario.unwrap_or_default(),
-        nombre_solicitante: None,  // TODO: Agregar cuando se actualice el modelo
-        email_solicitante: None,
-        telefono_solicitante: None,
-        direccion_solicitante: None,
-        mensaje: None,
+        id_publicacion: adopcion.id_publicacion,
+        id_usuario: adopcion.id_usuario,
+        nombre_solicitante: adopcion.nombre_solicitante,
+        email_solicitante: adopcion.email_solicitante,
+        telefono_solicitante: adopcion.telefono_solicitante,
+        direccion_solicitante: adopcion.direccion_solicitante,
+        mensaje: adopcion.mensaje,
     };
 
     Ok(Json(response))
@@ -97,11 +97,26 @@ pub async fn create_adopcion(
         None
     };
     
+    // Resolver id_publicacion: si viene directamente úsalo, si no intenta buscar por id_animal
+    let id_publicacion = if let Some(pub_id) = payload.id_publicacion {
+        Some(pub_id)
+    } else if let Some(animal_id) = payload.id_animal {
+        // Buscar publicación activa para este animal
+        match state.publicacion_service.list().await {
+            Ok(pubs) => pubs.iter()
+                .find(|p| p.id_animal == Some(animal_id) && p.estado.as_deref() == Some("activa"))
+                .map(|p| p.id_publicacion),
+            Err(_) => None
+        }
+    } else {
+        None
+    };
+    
     let new_adopcion = NewAdopcion {
         fecha_adopcion,
         estado: payload.estado,
-        id_usuario: Some(payload.id_usuario),
-        id_publicacion: Some(payload.id_publicacion),
+        id_usuario: payload.id_usuario,
+        id_publicacion,
         nombre_solicitante: payload.nombre_solicitante,
         email_solicitante: payload.email_solicitante,
         telefono_solicitante: payload.telefono_solicitante,
@@ -205,8 +220,8 @@ pub async fn create_adopcion(
         id_adopcion: adopcion.id_adopcion,
         fecha_adopcion: adopcion.fecha_adopcion.map(|dt| dt.to_rfc3339()),
         estado: adopcion.estado,
-        id_publicacion: adopcion.id_publicacion.unwrap_or_default(),
-        id_usuario: adopcion.id_usuario.unwrap_or_default(),
+        id_publicacion: adopcion.id_publicacion,
+        id_usuario: adopcion.id_usuario,
         nombre_solicitante: adopcion.nombre_solicitante,
         email_solicitante: adopcion.email_solicitante,
         telefono_solicitante: adopcion.telefono_solicitante,
@@ -265,8 +280,8 @@ pub async fn update_adopcion(
         id_adopcion: adopcion.id_adopcion,
         fecha_adopcion: adopcion.fecha_adopcion.map(|dt| dt.to_rfc3339()),
         estado: adopcion.estado,
-        id_publicacion: adopcion.id_publicacion.unwrap_or_default(),
-        id_usuario: adopcion.id_usuario.unwrap_or_default(),
+        id_publicacion: adopcion.id_publicacion,
+        id_usuario: adopcion.id_usuario,
         nombre_solicitante: adopcion.nombre_solicitante,
         email_solicitante: adopcion.email_solicitante,
         telefono_solicitante: adopcion.telefono_solicitante,

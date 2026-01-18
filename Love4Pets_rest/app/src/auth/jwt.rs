@@ -28,10 +28,17 @@ pub struct JwtValidator {
 
 impl JwtValidator {
     /// Crea un nuevo validador JWT con el secret de Supabase
+    /// Soporta ambos formatos: base64 (Supabase) y texto plano (JWT-AUTH)
     pub fn new(jwt_secret: &str) -> Result<Self, JwtError> {
-        // Decodificar el secret en base64 (Supabase usa base64)
-        let secret_bytes = general_purpose::STANDARD.decode(jwt_secret)
-            .map_err(|e| JwtError::InvalidToken(format!("Invalid base64 secret: {}", e)))?;
+        // Intentar decodificar como base64 primero (formato Supabase)
+        // Si falla, usar el secret directamente como texto plano (formato JWT-AUTH)
+        let secret_bytes = match general_purpose::STANDARD.decode(jwt_secret) {
+            Ok(decoded) => decoded,
+            Err(_) => {
+                // Si no es base64 válido, usar el secret directamente como bytes
+                jwt_secret.as_bytes().to_vec()
+            }
+        };
         
         let decoding_key = DecodingKey::from_secret(&secret_bytes);
         let encoding_key = EncodingKey::from_secret(&secret_bytes);
