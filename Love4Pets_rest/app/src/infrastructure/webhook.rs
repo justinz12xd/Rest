@@ -251,7 +251,7 @@ impl WebhookClient {
         shelter_name: Option<&str>,
     ) -> Result<()> {
         if let Some(base_url) = &self.payments_service_url {
-            let url = format!("{}/adoptions/notify", base_url);
+            let url = format!("{}/api/adoptions/notify", base_url);
             
             info!("🤝 Enviando adopción a Payments Service para webhooks B2B: {}", url);
             
