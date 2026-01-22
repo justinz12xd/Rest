@@ -79,6 +79,14 @@ pub async fn create_causa_urgente(
     match state.causa_urgente_service.create(new_causa).await {
         Ok(causa) => {
             let response: CausaUrgenteResponse = causa.into();
+            
+            // 🔔 Enviar notificación WebSocket a todos los usuarios conectados
+            let notifier = state.websocket_notifier.clone();
+            let response_clone = response.clone();
+            tokio::spawn(async move {
+                notifier.notify_causa_urgente_created(&response_clone).await;
+            });
+            
             Ok((StatusCode::CREATED, Json(response)))
         }
         Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
@@ -110,6 +118,14 @@ pub async fn update_causa_urgente(
     match state.causa_urgente_service.update(id, update_causa).await {
         Ok(causa) => {
             let response: CausaUrgenteResponse = causa.into();
+            
+            // 🔔 Enviar notificación WebSocket
+            let notifier = state.websocket_notifier.clone();
+            let response_clone = response.clone();
+            tokio::spawn(async move {
+                notifier.notify_causa_urgente_updated(&response_clone).await;
+            });
+            
             Ok(Json(response))
         }
         Err(application::error::AppError::NotFound(_)) => Err(StatusCode::NOT_FOUND),
@@ -136,7 +152,15 @@ pub async fn delete_causa_urgente(
     Path(id): Path<Uuid>,
 ) -> Result<impl IntoResponse, StatusCode> {
     match state.causa_urgente_service.delete(id).await {
-        Ok(_) => Ok(StatusCode::NO_CONTENT),
+        Ok(_) => {
+            // 🔔 Enviar notificación WebSocket
+            let notifier = state.websocket_notifier.clone();
+            tokio::spawn(async move {
+                notifier.notify_causa_urgente_deleted(id).await;
+            });
+            
+            Ok(StatusCode::NO_CONTENT)
+        }
         Err(application::error::AppError::NotFound(_)) => Err(StatusCode::NOT_FOUND),
         Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
     }

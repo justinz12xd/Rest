@@ -27,7 +27,7 @@ pub struct UpdateCausaUrgenteDto {
     pub fotos: Option<Vec<String>>,
 }
 
-#[derive(Serialize, ToSchema)]
+#[derive(Serialize, Clone, ToSchema)]
 pub struct CausaUrgenteResponse {
     pub id_causa_urgente: Uuid,
     pub titulo: String,

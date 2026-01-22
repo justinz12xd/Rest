@@ -126,7 +126,7 @@ impl ResourceCategory {
             ResourceCategory::Adopciones => "adopciones",
             ResourceCategory::Refugios => "refugios",
             ResourceCategory::Campanias => "campanias",
-            ResourceCategory::CausasUrgentes => "causas-urgentes",
+            ResourceCategory::CausasUrgentes => "causas_urgentes",
             ResourceCategory::Donaciones => "donaciones",
             ResourceCategory::Voluntarios => "voluntarios",
             ResourceCategory::Seguimientos => "seguimientos",
